@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriAdvisor — Soil &amp; Crop Guide</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: #ffffff;
+            overflow-x: hidden;
+            position: relative;
+            background: transparent;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background-image: url("/static/images/sprout_bg.jpg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(
+                180deg,
+                rgba(6, 28, 15, 0.12) 0%,
+                rgba(8, 36, 20, 0.10) 55%,
+                rgba(6, 24, 13, 0.14) 100%
+            );
+            pointer-events: none;
+        }
+
+        .top-header {
+            position: relative;
+            z-index: 1;
+            background-color: rgba(24, 78, 42, 0.45);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            padding: 14px 26px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .brand-box h1 {
+            font-size: 1.32rem;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+        }
+
+        .brand-box p {
+            font-size: 0.8rem;
+            color: #eefcf3;
+            margin-top: 2px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .user-badge {
+            display: none;
+            background-color: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .step-pill {
+            background-color: rgba(235, 250, 240, 0.58);
+            backdrop-filter: blur(4px);
+            color: #114222;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .lang-btn {
+            background-color: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(4px);
+            color: #144725;
+            border: 1px solid rgba(255, 255, 255, 0.62);
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.12s ease;
+        }
+
+        .lang-btn:hover {
+            background-color: rgba(255, 255, 255, 0.84);
+            transform: translateY(-1px);
+        }
+
+        .logout-btn {
+            display: none;
+            background-color: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.52);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background-color: rgba(255, 255, 255, 0.25);
+        }
+
+        /* LOGIN VIEW */
+        .login-shell {
+            position: relative;
+            z-index: 1;
+            min-height: calc(100vh - 76px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 18px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 450px;
+            background: rgba(226, 246, 234, 0.22);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 20px;
+            padding: 24px 24px 26px;
+            box-shadow: 0 14px 34px rgba(4, 24, 12, 0.20);
+        }
+
+        .login-banner {
+            background: linear-gradient(135deg, rgba(36, 118, 62, 0.36), rgba(56, 148, 82, 0.30));
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            color: #ffffff;
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.36);
+        }
+
+        .login-banner h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+        }
+
+        .login-banner p {
+            font-size: 0.85rem;
+            color: #f0fdf4;
+            line-height: 1.45;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+
+        .login-field {
+            margin-bottom: 15px;
+        }
+
+        .login-field label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+            margin-bottom: 6px;
+        }
+
+        .login-field input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.48);
+            background-color: rgba(255, 255, 255, 0.30);
+            backdrop-filter: blur(4px);
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+            font-weight: 600;
+            font-size: 0.93rem;
+        }
+
+        .login-field input::placeholder {
+            color: rgba(255, 255, 255, 0.78);
+            font-weight: 500;
+        }
+
+        .login-note {
+            font-size: 0.8rem;
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+            background-color: rgba(20, 65, 36, 0.25);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.34);
+            border-radius: 8px;
+            padding: 8px 11px;
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+
+        .login-submit-btn {
+            width: 100%;
+            background-color: rgba(38, 128, 62, 0.65);
+            backdrop-filter: blur(4px);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            padding: 11px 20px;
+            border-radius: 9px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 14px rgba(10, 42, 20, 0.20);
+            transition: background-color 0.2s ease, transform 0.12s ease;
+        }
+
+        .login-submit-btn:hover {
+            background-color: rgba(31, 108, 52, 0.80);
+            transform: translateY(-1px);
+        }
+
+        /* APP SHELL */
+        .app-shell {
+            display: none;
+        }
+
+        .app-shell.active {
+            display: block;
+        }
+
+        .step-bar {
+            position: relative;
+            z-index: 1;
+            max-width: 960px;
+            margin: 18px auto 0;
+            padding: 0 18px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .step-tab {
+            background-color: rgba(255, 255, 255, 0.26);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.44);
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.10);
+        }
+
+        .step-tab.active {
+            background-color: rgba(38, 125, 58, 0.58);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.65);
+        }
+
+        .step-tab:disabled {
+            opacity: 0.50;
+            cursor: not-allowed;
+        }
+
+        .page-wrap {
+            position: relative;
+            z-index: 1;
+            max-width: 960px;
+            margin: 16px auto 40px;
+            padding: 0 18px;
+        }
+
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        .upload-glass-card {
+            max-width: 740px;
+            margin: 0 auto;
+            background: rgba(226, 246, 234, 0.22);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.44);
+            border-radius: 18px;
+            padding: 24px 26px 28px;
+            box-shadow: 0 14px 34px rgba(5, 28, 15, 0.18);
+        }
+
+        .upload-banner {
+            background: linear-gradient(135deg, rgba(36, 118, 62, 0.36), rgba(56, 148, 82, 0.30));
+            backdrop-filter: blur(4px);
+            color: #ffffff;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.36);
+        }
+
+        .upload-banner h2 {
+            font-size: 1.38rem;
+            font-weight: 700;
+            margin-bottom: 3px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+        }
+
+        .upload-banner .sub-lead {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #f0fdf4;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+
+        .upload-banner .sub-desc {
+            font-size: 0.84rem;
+            color: #e4f8eb;
+            margin-top: 2px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+
+        .control-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 14px 16px;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .input-block label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+            margin-bottom: 6px;
+        }
+
+        select,
+        input[type="file"],
+        input[type="number"] {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.48);
+            background-color: rgba(20, 58, 34, 0.36);
+            backdrop-filter: blur(4px);
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+
+        select option {
+            background-color: #163b24;
+            color: #ffffff;
+        }
+
+        .hint-pill {
+            background-color: rgba(255, 249, 224, 0.24);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 232, 140, 0.45);
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-top: 18px;
+        }
+
+        .sync-pill {
+            background-color: rgba(214, 248, 226, 0.22);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.38);
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-top: 18px;
+        }
+
+        .loc-action-box {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 18px;
+        }
+
+        .gps-btn {
+            background-color: rgba(255, 255, 255, 0.26);
+            backdrop-filter: blur(4px);
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .gps-btn:hover {
+            background-color: rgba(255, 255, 255, 0.38);
+        }
+
+        .loc-status-txt {
+            font-size: 0.78rem;
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+            font-weight: 600;
+        }
+
+        .preview-inline {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            background-color: rgba(255, 255, 255, 0.20);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.40);
+            border-radius: 10px;
+            padding: 8px 12px;
+            margin-top: 16px;
+        }
+
+        .preview-inline img {
+            width: 78px;
+            height: 58px;
+            object-fit: cover;
+            border-radius: 7px;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+        }
+
+        .preview-meta {
+            font-size: 0.8rem;
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+            line-height: 1.4;
+        }
+
+        .btn-green {
+            background-color: rgba(38, 128, 62, 0.62);
+            backdrop-filter: blur(4px);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-size: 0.94rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 14px rgba(15, 50, 24, 0.18);
+            transition: background-color 0.2s ease, transform 0.12s ease;
+        }
+
+        .btn-green:hover {
+            background-color: rgba(31, 108, 52, 0.78);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background-color: rgba(255, 255, 255, 0.24);
+            backdrop-filter: blur(4px);
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.48);
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-outline:hover {
+            background-color: rgba(255, 255, 255, 0.36);
+        }
+
+        .status-text {
+            text-align: center;
+            margin-top: 14px;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+        }
+
+        .error-text {
+            text-align: center;
+            margin-top: 12px;
+            font-weight: 700;
+            color: #ffffff;
+            background-color: rgba(153, 27, 27, 0.55);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.86rem;
+        }
+
+        .warn-banner {
+            display: none;
+            background-color: rgba(255, 224, 130, 0.26);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 235, 160, 0.52);
+            color: #ffffff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 14px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            line-height: 1.45;
+        }
+
+        .glass-block {
+            background: rgba(226, 246, 234, 0.22);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.40);
+            border-radius: 14px;
+            padding: 20px 22px;
+            margin-bottom: 16px;
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.60);
+            box-shadow: 0 8px 22px rgba(6, 30, 16, 0.14);
+        }
+
+        .advisory-banner {
+            text-align: center;
+        }
+
+        .advisory-pill {
+            display: inline-block;
+            background-color: rgba(46, 139, 76, 0.42);
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            color: #ffffff;
+            padding: 7px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1.22rem;
+            margin-bottom: 6px;
+        }
+
+        .soil-summary-strip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .soil-meta-group {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            font-size: 0.9rem;
+        }
+
+        .top-preds-wrap {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.24);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 0.84rem;
+        }
+
+        .pred-chip {
+            background-color: rgba(255, 255, 255, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            color: #ffffff;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .weather-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .weather-card {
+            margin-bottom: 0;
+        }
+
+        .weather-card h3 {
+            font-size: 1rem;
+            color: #ffffff;
+            margin-bottom: 8px;
+        }
+
+        .weather-stat {
+            font-size: 0.88rem;
+            color: #f4fdf7;
+            margin-bottom: 5px;
+            line-height: 1.45;
+        }
+
+        .forecast-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.82rem;
+        }
+
+        .forecast-table th,
+        .forecast-table td {
+            padding: 6px 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+            text-align: left;
+        }
+
+        .forecast-table th {
+            background-color: rgba(27, 86, 46, 0.45);
+        }
+
+        .care-box {
+            border-left: 4px solid rgba(134, 239, 172, 0.85);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .section-chip-wrap {
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .section-chip {
+            display: inline-block;
+            background-color: rgba(255, 255, 255, 0.26);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.44);
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.60);
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 7px 18px;
+            border-radius: 999px;
+        }
+
+        .crops-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .crop-card {
+            background: rgba(255, 255, 255, 0.20);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border: 1.5px solid rgba(255, 255, 255, 0.42);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.60);
+            transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+            box-shadow: 0 6px 16px rgba(6, 30, 16, 0.12);
+        }
+
+        .crop-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.80);
+            background: rgba(255, 255, 255, 0.30);
+        }
+
+        .crop-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 8px;
+        }
+
+        .crop-name {
+            font-size: 1.04rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .crop-tag {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #ffffff;
+            background-color: rgba(46, 139, 76, 0.42);
+            border: 1px solid rgba(255, 255, 255, 0.38);
+            padding: 3px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .crop-line {
+            font-size: 0.85rem;
+            color: #f4fdf7;
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+
+        .crop-bar-track {
+            height: 7px;
+            background-color: rgba(255, 255, 255, 0.22);
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 10px 0 11px;
+        }
+
+        .crop-bar-fill {
+            height: 100%;
+            width: 82%;
+            background-color: rgba(134, 239, 172, 0.85);
+            border-radius: 999px;
+        }
+
+        .crop-select-hint {
+            display: inline-block;
+            background-color: rgba(46, 139, 76, 0.40);
+            border: 1px solid rgba(255, 255, 255, 0.38);
+            color: #ffffff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .compare-box h3 {
+            font-size: 1.05rem;
+            margin-bottom: 10px;
+        }
+
+        .compare-selects {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .timeline-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+            margin-bottom: 18px;
+        }
+
+        .timeline-step {
+            background-color: rgba(226, 246, 234, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+        .timeline-step span {
+            display: block;
+            font-size: 0.76rem;
+            color: #c6f6d5;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .timeline-step strong {
+            display: block;
+            font-size: 0.94rem;
+            margin-bottom: 4px;
+        }
+
+        .timeline-step p {
+            font-size: 0.82rem;
+            color: #f0fdf4;
+            line-height: 1.38;
+        }
+
+        .bottom-rec-bar {
+            background-color: rgba(36, 118, 62, 0.38);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.40);
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .yield-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+        }
+
+        .yield-header h2 {
+            font-size: 1.35rem;
+            color: #ffffff;
+        }
+
+        .yield-metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .metric-box {
+            background-color: rgba(226, 246, 234, 0.18);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.36);
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .metric-box span {
+            display: block;
+            font-size: 0.8rem;
+            color: #e6f9ed;
+            margin-bottom: 4px;
+        }
+
+        .metric-box strong {
+            font-size: 1rem;
+            color: #ffffff;
+        }
+
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: rgba(226, 246, 234, 0.16);
+            backdrop-filter: blur(4px);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 10px;
+            margin-bottom: 18px;
+        }
+
+        .detail-table th,
+        .detail-table td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.20);
+            font-size: 0.89rem;
+            color: #ffffff;
+        }
+
+        .detail-table th {
+            background-color: rgba(27, 86, 46, 0.46);
+            color: #ffffff;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .lab-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px 16px;
+            margin-bottom: 16px;
+        }
+
+        .suit-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-top: 12px;
+            margin-bottom: 16px;
+        }
+
+        .suit-card {
+            background: rgba(255, 255, 255, 0.20);
+            border: 1.5px solid rgba(255, 255, 255, 0.42);
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .suit-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .suit-badge {
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: rgba(46, 139, 76, 0.58);
+            border: 1px solid rgba(255, 255, 255, 0.44);
+        }
+
+        .suit-badge.med {
+            background: rgba(180, 120, 20, 0.58);
+        }
+
+        .suit-badge.low {
+            background: rgba(153, 27, 27, 0.62);
+        }
+
+        .tip-card {
+            padding: 10px 14px;
+            border-left: 4px solid rgba(134, 239, 172, 0.85);
+            background: rgba(255, 255, 255, 0.16);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 0.88rem;
+            line-height: 1.45;
+        }
+
+        @media (max-width: 680px) {
+            .control-grid {
+                grid-template-columns: 1fr;
+            }
+            .hint-pill,
+            .sync-pill,
+            .loc-action-box {
+                margin-top: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="top-header">
+        <div class="brand-box">
+            <h1 id="brandTitle">AgriAdvisor — Soil &amp; Crop Guide</h1>
+            <p id="brandSubtitle">Soil Type Prediction, Crop Advisory &amp; 7-Day Rain Outlook</p>
+        </div>
+        <div class="header-right">
+            <span class="user-badge" id="userBadge"></span>
+            <span class="step-pill" id="stepIndicator">Sign In</span>
+            <button type="button" class="lang-btn" id="langToggleBtn">தமிழ்</button>
+            <button type="button" class="logout-btn" id="logoutBtn" onclick="logoutUser()">Logout</button>
+        </div>
+    </header>
+
+    <!-- LOGIN PAGE -->
+    <div class="login-shell" id="loginView">
+        <div class="login-card">
+            <div class="login-banner">
+                <h2 id="loginTitle">Welcome to AgriAdvisor</h2>
+                <p id="loginSubtitle">Sign in with your name and email address to access soil prediction and crop advisory.</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="login-field">
+                    <label for="userNameInput" id="nameLabel">Full Name:</label>
+                    <input type="text" id="userNameInput" placeholder="Enter your name" required>
+                </div>
+
+                <div class="login-field">
+                    <label for="userEmailInput" id="emailLabel">Email Address:</label>
+                    <input type="email" id="userEmailInput" placeholder="name@example.com" required>
+                </div>
+
+                <div class="login-note" id="loginNote">
+                    Enter your full name and valid email address to continue to your advisory dashboard.
+                </div>
+
+                <button type="submit" class="login-submit-btn" id="loginBtn">Continue to AgriAdvisor →</button>
+                <div id="loginError"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div class="app-shell" id="appView">
+        <div class="step-bar">
+            <button type="button" class="step-tab active" id="tabStep1" onclick="goToStep(1)">1. Soil Upload</button>
+            <button type="button" class="step-tab" id="tabStep2" onclick="goToStep(2)" disabled>2. Crop Advisory</button>
+            <button type="button" class="step-tab" id="tabStep3" onclick="goToStep(3)" disabled>3. Crop &amp; Rain Guide</button>
+            <button type="button" class="step-tab" id="tabStep4" onclick="goToStep(4)">4. Lab Details</button>
+        </div>
+
+        <main class="page-wrap">
+            <!-- STEP 1: SOIL UPLOAD -->
+            <section class="page-section active" id="page1">
+                <div class="upload-glass-card">
+                    <div class="upload-banner">
+                        <h2 id="p1HeroTitle">Soil Type Prediction</h2>
+                        <div class="sub-lead" id="p1CardTitle">Upload Soil Image(s)</div>
+                        <div class="sub-desc" id="p1CardDesc">Choose a month, season, and Tamil Nadu district (or GPS), then upload a soil image to predict soil type, crops, plants &amp; trees.</div>
+                    </div>
+
+                    <form id="uploadForm">
+                        <div class="control-grid">
+                            <div class="input-block">
+                                <label for="monthSelect" id="monthLabel">Select Month:</label>
+                                <select id="monthSelect" name="month">
+                                    <option value="All Months" data-en="All Months (Year-Round)" data-ta="அனைத்து மாதங்கள் (All Months)">All Months (Year-Round)</option>
+                                    <option value="January" data-en="January" data-ta="ஜனவரி (January)">January</option>
+                                    <option value="February" data-en="February" data-ta="பிப்ரவரி (February)">February</option>
+                                    <option value="March" data-en="March" data-ta="மார்ச் (March)">March</option>
+                                    <option value="April" data-en="April" data-ta="ஏப்ரல் (April)">April</option>
+                                    <option value="May" data-en="May" data-ta="மே (May)">May</option>
+                                    <option value="June" data-en="June" data-ta="ஜூன் (June)">June</option>
+                                    <option value="July" data-en="July" data-ta="ஜூலை (July)">July</option>
+                                    <option value="August" data-en="August" data-ta="ஆகஸ்ட் (August)">August</option>
+                                    <option value="September" data-en="September" data-ta="செப்டம்பர் (September)">September</option>
+                                    <option value="October" data-en="October" data-ta="அக்டோபர் (October)">October</option>
+                                    <option value="November" data-en="November" data-ta="நவம்பர் (November)">November</option>
+                                    <option value="December" data-en="December" data-ta="டிசம்பர் (December)" selected>December</option>
+                                </select>
+                            </div>
+                            <div class="hint-pill" id="monthAutoHint"></div>
+                        </div>
+
+                        <div class="control-grid">
+                            <div class="input-block">
+                                <label for="season" id="seasonLabel">Select Season:</label>
+                                <select id="season" name="season">
+                                    <option value="Rabi" data-en="Rabi" data-ta="ராபி (Rabi)">Rabi</option>
+                                    <option value="Kharif" data-en="Kharif" data-ta="காரிஃப் (Kharif)">Kharif</option>
+                                    <option value="Summer" data-en="Summer" data-ta="கோடை (Summer)">Summer</option>
+                                    <option value="Spring & Summer" data-en="Spring &amp; Summer" data-ta="இளவேனில் &amp; கோடை (Spring &amp; Summer)">Spring &amp; Summer</option>
+                                    <option value="Monsoon / Kharif" data-en="Monsoon / Kharif" data-ta="பருவமழை / காரிஃப் (Monsoon / Kharif)">Monsoon / Kharif</option>
+                                    <option value="All" data-en="All Seasons" data-ta="அனைத்து சீசன் (All Seasons)">All Seasons</option>
+                                </select>
+                            </div>
+                            <div class="sync-pill" id="seasonSyncStatus"></div>
+                        </div>
+
+                        <div class="control-grid">
+                            <div class="input-block">
+                                <label for="locationSelect" id="locationLabel">Select District (Tamil Nadu):</label>
+                                <select id="locationSelect" name="location">
+                                    <option value="Sivaganga" data-en="Sivaganga" data-ta="சிவகங்கை (Sivaganga)" selected>Sivaganga</option>
+                                    <option value="Ariyalur" data-en="Ariyalur" data-ta="அரியலூர் (Ariyalur)">Ariyalur</option>
+                                    <option value="Chengalpattu" data-en="Chengalpattu" data-ta="செங்கல்பட்டு (Chengalpattu)">Chengalpattu</option>
+                                    <option value="Chennai" data-en="Chennai" data-ta="சென்னை (Chennai)">Chennai</option>
+                                    <option value="Coimbatore" data-en="Coimbatore" data-ta="கோயம்புத்தூர் (Coimbatore)">Coimbatore</option>
+                                    <option value="Cuddalore" data-en="Cuddalore" data-ta="கடலூர் (Cuddalore)">Cuddalore</option>
+                                    <option value="Dharmapuri" data-en="Dharmapuri" data-ta="தருமபுரி (Dharmapuri)">Dharmapuri</option>
+                                    <option value="Dindigul" data-en="Dindigul" data-ta="திண்டுக்கல் (Dindigul)">Dindigul</option>
+                                    <option value="Erode" data-en="Erode" data-ta="ஈரோடு (Erode)">Erode</option>
+                                    <option value="Kallakurichi" data-en="Kallakurichi" data-ta="கள்ளக்குறிச்சி (Kallakurichi)">Kallakurichi</option>
+                                    <option value="Kancheepuram" data-en="Kancheepuram" data-ta="காஞ்சிபுரம் (Kancheepuram)">Kancheepuram</option>
+                                    <option value="Kanniyakumari" data-en="Kanniyakumari" data-ta="கன்னியாகுமரி (Kanniyakumari)">Kanniyakumari</option>
+                                    <option value="Karur" data-en="Karur" data-ta="கரூர் (Karur)">Karur</option>
+                                    <option value="Krishnagiri" data-en="Krishnagiri" data-ta="கிருஷ்ணகிரி (Krishnagiri)">Krishnagiri</option>
+                                    <option value="Madurai" data-en="Madurai" data-ta="மதுரை (Madurai)">Madurai</option>
+                                    <option value="Mayiladuthurai" data-en="Mayiladuthurai" data-ta="மயிலாடுதுறை (Mayiladuthurai)">Mayiladuthurai</option>
+                                    <option value="Nagapattinam" data-en="Nagapattinam" data-ta="நாகப்பட்டினம் (Nagapattinam)">Nagapattinam</option>
+                                    <option value="Namakkal" data-en="Namakkal" data-ta="நாமக்கல் (Namakkal)">Namakkal</option>
+                                    <option value="Nilgiris" data-en="Nilgiris" data-ta="நீலகிரி (Nilgiris)">Nilgiris</option>
+                                    <option value="Perambalur" data-en="Perambalur" data-ta="பெரம்பலூர் (Perambalur)">Perambalur</option>
+                                    <option value="Pudukkottai" data-en="Pudukkottai" data-ta="புதுக்கோட்டை (Pudukkottai)">Pudukkottai</option>
+                                    <option value="Ramanathapuram" data-en="Ramanathapuram" data-ta="ராமநாதபுரம் (Ramanathapuram)">Ramanathapuram</option>
+                                    <option value="Ranipet" data-en="Ranipet" data-ta="ராணிப்பேட்டை (Ranipet)">Ranipet</option>
+                                    <option value="Salem" data-en="Salem" data-ta="சேலம் (Salem)">Salem</option>
+                                    <option value="Tenkasi" data-en="Tenkasi" data-ta="தென்காசி (Tenkasi)">Tenkasi</option>
+                                    <option value="Thanjavur" data-en="Thanjavur" data-ta="தஞ்சாவூர் (Thanjavur)">Thanjavur</option>
+                                    <option value="Theni" data-en="Theni" data-ta="தேனி (Theni)">Theni</option>
+                                    <option value="Thoothukudi" data-en="Thoothukudi" data-ta="தூத்துக்குடி (Thoothukudi)">Thoothukudi</option>
+                                    <option value="Tiruchirappalli" data-en="Tiruchirappalli" data-ta="திருச்சிராப்பள்ளி (Tiruchirappalli)">Tiruchirappalli</option>
+                                    <option value="Tirunelveli" data-en="Tirunelveli" data-ta="திருநெல்வேலி (Tirunelveli)">Tirunelveli</option>
+                                    <option value="Tirupathur" data-en="Tirupathur" data-ta="திருப்பத்தூர் (Tirupathur)">Tirupathur</option>
+                                    <option value="Tiruppur" data-en="Tiruppur" data-ta="திருப்பூர் (Tiruppur)">Tiruppur</option>
+                                    <option value="Tiruvallur" data-en="Tiruvallur" data-ta="திருவள்ளூர் (Tiruvallur)">Tiruvallur</option>
+                                    <option value="Tiruvannamalai" data-en="Tiruvannamalai" data-ta="திருவண்ணாமலை (Tiruvannamalai)">Tiruvannamalai</option>
+                                    <option value="Tiruvarur" data-en="Tiruvarur" data-ta="திருவாரூர் (Tiruvarur)">Tiruvarur</option>
+                                    <option value="Vellore" data-en="Vellore" data-ta="வேலூர் (Vellore)">Vellore</option>
+                                    <option value="Viluppuram" data-en="Viluppuram" data-ta="விழுப்புரம் (Viluppuram)">Viluppuram</option>
+                                    <option value="Virudhunagar" data-en="Virudhunagar" data-ta="விருதுநகர் (Virudhunagar)">Virudhunagar</option>
+                                </select>
+                            </div>
+                            <div class="loc-action-box">
+                                <button type="button" class="gps-btn" id="gpsBtn" onclick="useCurrentLocation()">📍 Use Current GPS Location</button>
+                                <div class="loc-status-txt" id="locStatusTxt">Weather location: Sivaganga</div>
+                            </div>
+                        </div>
+
+                        <div class="control-grid">
+                            <div class="input-block">
+                                <label for="soilImage" id="fileLabel">Select Image (JPG, PNG, etc.):</label>
+                                <input type="file" id="soilImage" name="image" accept="image/*" required>
+                            </div>
+                            <div class="preview-inline" id="previewInline">
+                                <img id="previewThumb" src="" alt="Soil Preview">
+                                <div class="preview-meta" id="previewMeta"></div>
+                            </div>
+                        </div>
+
+                        <div style="text-align: center; margin-top: 14px;">
+                            <button type="submit" class="btn-green" id="predictBtn">Predict Soil Type</button>
+                        </div>
+                    </form>
+
+                    <div id="statusMsg" class="status-text"></div>
+                    <div id="errorMsg"></div>
+                </div>
+            </section>
+
+            <!-- STEP 2: CROP ADVISORY -->
+            <section class="page-section" id="page2">
+                <div class="warn-banner" id="lowConfBanner"></div>
+
+                <div class="glass-block advisory-banner">
+                    <div class="advisory-pill" id="advisoryPillTitle">Crop Advisory</div>
+                    <p id="advisorySubtitle" style="font-size: 0.9rem; color: #f0fdf4;">Review current weather &amp; 7-day rain forecast and click any crop, plant, or tree card for planting timeline &amp; field guidance.</p>
+                </div>
+
+                <div class="glass-block">
+                    <div class="soil-summary-strip">
+                        <div class="soil-meta-group" id="soilSummaryMeta"></div>
+                        <button type="button" class="btn-outline" id="backToUploadBtn" onclick="goToStep(1)">← Upload Another Soil</button>
+                    </div>
+                    <div class="top-preds-wrap" id="topPredsWrap"></div>
+                </div>
+
+                <div class="weather-grid">
+                    <div class="glass-block weather-card" id="currentWeatherCard"></div>
+                    <div class="glass-block weather-card" id="sevenDayRainCard"></div>
+                </div>
+
+                <div class="glass-block care-box" id="careTipsBox"></div>
+
+                <div class="section-chip-wrap">
+                    <div class="section-chip" id="cropsSectionChip">Suitable Crops, Plants &amp; Trees</div>
+                </div>
+
+                <div class="crops-grid" id="cropsGrid"></div>
+
+                <!-- CROP COMPARISON SECTION (NO FIXED YIELD NUMBERS) -->
+                <div class="glass-block compare-box" id="compareSection">
+                    <h3 id="compareTitle">Crop Comparison (Compare Two Crops)</h3>
+                    <div class="compare-selects">
+                        <div class="input-block">
+                            <label for="compareCropA" id="lblCompareA">First Crop:</label>
+                            <select id="compareCropA" onchange="renderCropComparison()"></select>
+                        </div>
+                        <div class="input-block">
+                            <label for="compareCropB" id="lblCompareB">Second Crop:</label>
+                            <select id="compareCropB" onchange="renderCropComparison()"></select>
+                        </div>
+                    </div>
+                    <div id="compareTableWrap"></div>
+                </div>
+
+                <div class="bottom-rec-bar">
+                    <span id="bottomRecText" style="font-size: 0.9rem; font-weight: 600;">Select a crop card above to view water requirement, growing duration, 7-day rain forecast &amp; planting timeline.</span>
+                    <button type="button" class="btn-outline" id="openLabBtn" onclick="goToStep(4)">Open Lab Details →</button>
+                </div>
+            </section>
+
+            <!-- STEP 3: CROP GUIDE + 7-DAY RAIN FORECAST + PLANTING TIMELINE -->
+            <section class="page-section" id="page3">
+                <div class="glass-block" id="yieldResultContainer"></div>
+            </section>
+
+            <!-- STEP 4: LAB DETAILS & RESULT -->
+            <section class="page-section" id="page4">
+                <div class="glass-block">
+                    <div class="upload-banner" style="margin-bottom: 16px;">
+                        <h2 id="labTabTitle">Lab Soil Test &amp; Sapling / Crop Suitability</h2>
+                        <div class="sub-desc" id="labTabDesc">Enter lab report pH, N, P, K, Organic Carbon, and EC values to check tree/sapling/crop suitability.</div>
+                    </div>
+
+                    <div class="lab-grid">
+                        <div class="input-block">
+                            <label for="labPh" id="lblLabPh">Soil pH:</label>
+                            <input type="number" id="labPh" step="0.1" min="3" max="11" value="6.8">
+                        </div>
+                        <div class="input-block">
+                            <label for="labN" id="lblLabN">Nitrogen — N (kg/ha):</label>
+                            <input type="number" id="labN" step="1" min="0" max="1000" value="240">
+                        </div>
+                        <div class="input-block">
+                            <label for="labP" id="lblLabP">Phosphorus — P (kg/ha):</label>
+                            <input type="number" id="labP" step="1" min="0" max="500" value="28">
+                        </div>
+                        <div class="input-block">
+                            <label for="labK" id="lblLabK">Potassium — K (kg/ha):</label>
+                            <input type="number" id="labK" step="1" min="0" max="1000" value="185">
+                        </div>
+                        <div class="input-block">
+                            <label for="labOc" id="lblLabOc">Organic Carbon (%):</label>
+                            <input type="number" id="labOc" step="0.05" min="0" max="10" value="0.62">
+                        </div>
+                        <div class="input-block">
+                            <label for="labEc" id="lblLabEc">EC — Salinity (dS/m):</label>
+                            <input type="number" id="labEc" step="0.05" min="0" max="10" value="0.35">
+                        </div>
+                        <div class="input-block">
+                            <label for="labTarget" id="lblLabTarget">Target Type:</label>
+                            <select id="labTarget">
+                                <option value="all" id="optLabAll">All Trees, Saplings &amp; Crops</option>
+                                <option value="trees" id="optLabTrees">Trees &amp; Saplings Only</option>
+                                <option value="crops" id="optLabCrops">Field Crops Only</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="action-row">
+                        <button type="button" class="btn-green" id="runLabBtn" onclick="runLabPrediction()">Predict Lab Suitability →</button>
+                        <button type="button" class="btn-outline" id="btnPresetAcid" onclick="applyLabPreset('acid')">Preset: Acidic Soil</button>
+                        <button type="button" class="btn-outline" id="btnPresetAlkaline" onclick="applyLabPreset('alkaline')">Preset: Alkaline / Low K</button>
+                    </div>
+                </div>
+
+                <div class="glass-block" id="labOutputCard">
+                    <div id="labSummaryLine" style="font-weight: 700; margin-bottom: 10px;"></div>
+                    <div class="suit-grid" id="labSuitabilityCards"></div>
+                    <table class="detail-table" id="labNutrientTable"></table>
+                    <div id="labAmendmentList"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        let currentLang = "en";
+        let currentPrediction = null;
+        let lastSelectedCrop = null;
+        let gpsCoords = null;
+        let latestSevenDayForecast = null;
+
+        const DISTRICT_COORDS = {
+            "Sivaganga": [9.8433, 78.4809],
+            "Ariyalur": [11.1401, 79.0786],
+            "Chengalpattu": [12.6939, 79.9757],
+            "Chennai": [13.0827, 80.2707],
+            "Coimbatore": [11.0168, 76.9558],
+            "Cuddalore": [11.7480, 79.7714],
+            "Dharmapuri": [12.1211, 78.1582],
+            "Dindigul": [10.3673, 77.9803],
+            "Erode": [11.3410, 77.7172],
+            "Kallakurichi": [11.7384, 78.9639],
+            "Kancheepuram": [12.8342, 79.7036],
+            "Kanniyakumari": [8.0883, 77.5385],
+            "Karur": [10.9601, 78.0766],
+            "Krishnagiri": [12.5186, 78.2137],
+            "Madurai": [9.9252, 78.1198],
+            "Mayiladuthurai": [11.1035, 79.6550],
+            "Nagapattinam": [10.7672, 79.8449],
+            "Namakkal": [11.2189, 78.1674],
+            "Nilgiris": [11.4916, 76.7337],
+            "Perambalur": [11.2342, 78.8807],
+            "Pudukkottai": [10.3833, 78.8001],
+            "Ramanathapuram": [9.3639, 78.8395],
+            "Ranipet": [12.9222, 79.3333],
+            "Salem": [11.6643, 78.1460],
+            "Tenkasi": [8.9594, 77.3161],
+            "Thanjavur": [10.7870, 79.1378],
+            "Theni": [10.0104, 77.4768],
+            "Thoothukudi": [8.7642, 78.1348],
+            "Tiruchirappalli": [10.7905, 78.7047],
+            "Tirunelveli": [8.7139, 77.7567],
+            "Tirupathur": [12.4950, 78.5730],
+            "Tiruppur": [11.1085, 77.3411],
+            "Tiruvallur": [13.1434, 79.9086],
+            "Tiruvannamalai": [12.2253, 79.0747],
+            "Tiruvarur": [10.7661, 79.6344],
+            "Vellore": [12.9165, 79.1325],
+            "Viluppuram": [11.9401, 79.4861],
+            "Virudhunagar": [9.5680, 77.9624]
+        };
+
+        const MONTH_LABELS = {
+            "All Months": { en: "All Months", ta: "அனைத்து மாதங்கள்" },
+            "January": { en: "January", ta: "ஜனவரி" },
+            "February": { en: "February", ta: "பிப்ரவரி" },
+            "March": { en: "March", ta: "மார்ச்" },
+            "April": { en: "April", ta: "ஏப்ரல்" },
+            "May": { en: "May", ta: "மே" },
+            "June": { en: "June", ta: "ஜூன்" },
+            "July": { en: "July", ta: "ஜூலை" },
+            "August": { en: "August", ta: "ஆகஸ்ட்" },
+            "September": { en: "September", ta: "செப்டம்பர்" },
+            "October": { en: "October", ta: "அக்டோபர்" },
+            "November": { en: "November", ta: "நவம்பர்" },
+            "December": { en: "December", ta: "டிசம்பர்" }
+        };
+
+        const SEASON_LABELS = {
+            "Rabi": { en: "Rabi", ta: "ராபி" },
+            "Kharif": { en: "Kharif", ta: "காரிஃப்" },
+            "Summer": { en: "Summer", ta: "கோடை" },
+            "Spring & Summer": { en: "Spring & Summer", ta: "இளவேனில் & கோடை" },
+            "Monsoon / Kharif": { en: "Monsoon / Kharif", ta: "பருவமழை / காரிஃப்" },
+            "All": { en: "All Seasons", ta: "அனைத்து சீசன்" }
+        };
+
+        const MONTH_SEASON_MAP = {
+            "All Months": "All",
+            "January": "Rabi",
+            "February": "Rabi",
+            "March": "Summer",
+            "April": "Summer",
+            "May": "Summer",
+            "June": "Kharif",
+            "July": "Kharif",
+            "August": "Kharif",
+            "September": "Kharif",
+            "October": "Monsoon / Kharif",
+            "November": "Monsoon / Kharif",
+            "December": "Rabi"
+        };
+
+        const SOIL_LABELS = {
+            "Alluvial_Soil": { en: "Alluvial Soil", ta: "வண்டல் மண்" },
+            "Arid_Soil": { en: "Arid Soil", ta: "வறண்ட மண்" },
+            "Black_Soil": { en: "Black Soil", ta: "கரிசல் மண்" },
+            "Laterite_Soil": { en: "Laterite Soil", ta: "சரளை / செம்பொறை மண்" },
+            "Mountain_Soil": { en: "Mountain Soil", ta: "மலை மண்" },
+            "Red_Soil": { en: "Red Soil", ta: "செம்மண்" },
+            "Yellow_Soil": { en: "Yellow Soil", ta: "மஞ்சள் மண்" }
+        };
+
+        const SOIL_CARE_TA = {
+            "Alluvial_Soil": "வளமான மண்; விளைச்சலுக்கு ஏற்ப நைட்ரஜன் மற்றும் மக்கிய தொழுஉரம் சேர்த்து, சரியான வடிகால் வசதியை உறுதி செய்யவும்.",
+            "Arid_Soil": "ஈரப்பதம் தக்கவைப்பு குறைவு; சொட்டுநீர்ப் பாசனம் பயன்படுத்தி இயற்கை உரங்களைத் தொடர்ந்து இடவும்.",
+            "Black_Soil": "ஈரப்பதம் அதிகம் தங்கும் மண்; தண்ணீர் தேங்காமல் பார்த்து கோடையில் ஆழ உழவு செய்யவும்.",
+            "Laterite_Soil": "அமிலத்தன்மை கொண்ட மண்; வளத்தைக் கூட்ட சுண்ணாம்பு மற்றும் மக்கிய இயற்கை உரம் சேர்க்கவும்.",
+            "Mountain_Soil": "மண் அரிப்பைத் தடுக்க படிக்கட்டு விவசாயம் மற்றும் நல்ல வடிகால் வசதி அவசியம்.",
+            "Red_Soil": "நல்ல வடிகால் உள்ள மண்; சீரான இடைவெளியில் நீர்ப் பாசனம் செய்து பசுந்தாள் உரம் சேர்க்கவும்.",
+            "Yellow_Soil": "பாஸ்பரஸ் மற்றும் கரிமச் சத்துக்களைச் சேர்த்து மிதமான நீர்ப் பாசனத்தைப் பராமரிக்கவும்."
+        };
+
+        const CROP_NAME_TA = {
+            "Rice": "நெல்",
+            "Wheat": "கோதுமை",
+            "Sugarcane": "கரும்பு",
+            "Maize": "மக்காச்சோளம்",
+            "Pulses": "பருப்பு வகைகள்",
+            "Vegetables": "காய்கறிகள்",
+            "Pearl Millet (Bajra)": "கம்பு",
+            "Barley": "பார்லி",
+            "Sorghum": "சோளம்",
+            "Sorghum (Jowar)": "சோளம் (ஜோவர்)",
+            "Cluster Bean (Guar)": "கொத்தவரை",
+            "Dates": "பேரீச்சை",
+            "Cotton": "பருத்தி",
+            "Chickpea": "கொண்டைக்கடலை",
+            "Soybean": "சோயாபீன்ஸ்",
+            "Cashew": "முந்திரி",
+            "Tea": "தேயிலை",
+            "Coffee": "காபி",
+            "Rubber": "ரப்பர்",
+            "Coconut": "தென்னை",
+            "Apple": "ஆப்பிள்",
+            "Banana": "வாழை",
+            "Mango": "மா",
+            "Drumstick / Moringa": "முருங்கை",
+            "Potato": "உருளைக்கிழங்கு",
+            "Groundnut": "நிலக்கடலை",
+            "Millet": "சிறுதானியங்கள்",
+            "Castor": "ஆமணக்கு",
+            "Oilseeds": "எண்ணெய் வித்துக்கள்"
+        };
+
+        const WATER_TA = {
+            "Low": "குறைவு",
+            "Moderate": "மிதமானது",
+            "High": "அதிகம்",
+            "Low - Moderate": "குறைவு - மிதமானது",
+            "Moderate - High": "மிதமானது - அதிகம்",
+            "High (Good drainage)": "அதிகம் (நல்ல வடிகால் தேவை)"
+        };
+
+        const DURATION_TA = {
+            "120 - 150 days": "120 - 150 நாட்கள்",
+            "110 - 130 days": "110 - 130 நாட்கள்",
+            "10 - 12 months": "10 - 12 மாதங்கள்",
+            "90 - 110 days": "90 - 110 நாட்கள்",
+            "60 - 90 days": "60 - 90 நாட்கள்",
+            "45 - 75 days": "45 - 75 நாட்கள்",
+            "75 - 90 days": "75 - 90 நாட்கள்",
+            "100 - 120 days": "100 - 120 நாட்கள்",
+            "80 - 100 days": "80 - 100 நாட்கள்",
+            "Perennial crop": "பல்லாண்டுப் பயிர்",
+            "150 - 180 days": "150 - 180 நாட்கள்",
+            "90 - 105 days": "90 - 105 நாட்கள்",
+            "80 - 110 days": "80 - 110 நாட்கள்",
+            "70 - 95 days": "70 - 95 நாட்கள்",
+            "85 - 110 days": "85 - 110 நாட்கள்",
+            "Seasonal": "பருவகாலப் பயிர்"
+        };
+
+        const UI_TEXT = {
+            en: {
+                langBtn: "தமிழ்",
+                logoutBtn: "Logout",
+                brandTitle: "AgriAdvisor — Soil & Crop Guide",
+                brandSubtitle: "Soil Type Prediction, Crop Advisory & 7-Day Rain Outlook",
+                loginTitle: "Welcome to AgriAdvisor",
+                loginSubtitle: "Sign in with your name and email address to access soil prediction and crop advisory.",
+                nameLabel: "Full Name:",
+                namePlaceholder: "Enter your name",
+                emailLabel: "Email Address:",
+                emailPlaceholder: "name@example.com",
+                loginNote: "Enter your full name and valid email address to continue to your advisory dashboard.",
+                loginBtn: "Continue to AgriAdvisor →",
+                tab1: "1. Soil Upload",
+                tab2: "2. Crop Advisory",
+                tab3: "3. Crop & Rain Guide",
+                tab4: "4. Lab Details",
+                p1HeroTitle: "Soil Type Prediction",
+                p1CardTitle: "Upload Soil Image(s)",
+                p1CardDesc: "Choose a month, season, and Tamil Nadu district (or GPS), then upload a soil image to predict soil type, crops, plants & trees.",
+                monthLabel: "Select Month:",
+                seasonLabel: "Select Season:",
+                locationLabel: "Select District (Tamil Nadu):",
+                gpsBtn: "📍 Use Current GPS Location",
+                fileLabel: "Select Image (JPG, PNG, etc.):",
+                predictBtn: "Predict Soil Type",
+                advisoryPillTitle: "Crop Advisory",
+                advisorySubtitle: "Review current weather & 7-day rain forecast and click any crop, plant, or tree card for planting timeline & field guidance.",
+                cropsSectionChip: "Suitable Crops, Plants & Trees",
+                compareTitle: "Crop Comparison (Compare Two Crops)",
+                lblCompareA: "First Crop:",
+                lblCompareB: "Second Crop:",
+                backToUploadBtn: "← Upload Another Soil",
+                bottomRecText: "Select a crop card above to view water requirement, growing duration, 7-day rain forecast & planting timeline.",
+                openLabBtn: "Open Lab Details →",
+                labTabTitle: "Lab Soil Test & Sapling / Crop Suitability",
+                labTabDesc: "Enter lab report pH, N, P, K, Organic Carbon, and EC values to check tree/sapling/crop suitability.",
+                lblLabPh: "Soil pH:",
+                lblLabN: "Nitrogen — N (kg/ha):",
+                lblLabP: "Phosphorus — P (kg/ha):",
+                lblLabK: "Potassium — K (kg/ha):",
+                lblLabOc: "Organic Carbon (%):",
+                lblLabEc: "EC — Salinity (dS/m):",
+                lblLabTarget: "Target Type:",
+                optLabAll: "All Trees, Saplings & Crops",
+                optLabTrees: "Trees & Saplings Only",
+                optLabCrops: "Field Crops Only",
+                runLabBtn: "Predict Lab Suitability →",
+                btnPresetAcid: "Preset: Acidic Soil",
+                btnPresetAlkaline: "Preset: Alkaline / Low K"
+            },
+            ta: {
+                langBtn: "English",
+                logoutBtn: "வெளியேறு",
+                brandTitle: "அக்ரி அட்வைசர் — மண் & பயிர் வழிகாட்டி",
+                brandSubtitle: "மண் வகை கணிப்பு, பயிர் ஆலோசனை & 7 நாள் மழை கணிப்பு",
+                loginTitle: "அக்ரி அட்வைசருக்கு வரவேற்கிறோம்",
+                loginSubtitle: "மண் கணிப்பு மற்றும் பயிர் ஆலோசனையைப் பெற உங்கள் பெயர் மற்றும் ஈமெயில் முகவரியைக் கொண்டு உள்நுழையவும்.",
+                nameLabel: "முழுப் பெயர்:",
+                namePlaceholder: "உங்கள் பெயரை உள்ளிடவும்",
+                emailLabel: "ஈமெயில் முகவரி:",
+                emailPlaceholder: "name@example.com",
+                loginNote: "உங்கள் ஆலோசனைப் பக்கத்திற்குச் செல்ல முழுப் பெயர் மற்றும் சரியான ஈமெயில் முகவரியை உள்ளிடவும்.",
+                loginBtn: "அக்ரி அட்வைசருக்குச் செல்லவும் →",
+                tab1: "1. மண் படம் அப்லோட்",
+                tab2: "2. பயிர் ஆலோசனை",
+                tab3: "3. பயிர் & மழை வழிகாட்டி",
+                tab4: "4. லேப் விவரங்கள்",
+                p1HeroTitle: "மண் வகை கணிப்பு",
+                p1CardTitle: "மண் படங்களை அப்லோட் செய்யவும்",
+                p1CardDesc: "மாதம், சீசன், தமிழ்நாடு மாவட்டம் (அல்லது GPS) தேர்ந்தெடுத்து, மண் வகை மற்றும் பயிர்களைக் கணிக்க மண் படத்தை அப்லோட் செய்யவும்.",
+                monthLabel: "மாதத்தைத் தேர்ந்தெடுக்கவும்:",
+                seasonLabel: "சீசனைத் தேர்ந்தெடுக்கவும்:",
+                locationLabel: "மாவட்டத்தைத் தேர்ந்தெடுக்கவும் (தமிழ்நாடு):",
+                gpsBtn: "📍 தற்போதைய GPS இருப்பிடத்தைப் பயன்படுத்து",
+                fileLabel: "படத்தைத் தேர்ந்தெடுக்கவும் (JPG, PNG, முதலியன):",
+                predictBtn: "மண் வகையைக் கணிக்கவும்",
+                advisoryPillTitle: "பயிர் ஆலோசனை",
+                advisorySubtitle: "தற்போதைய வானிலை & 7 நாள் மழை கணிப்பைப் பார்த்து, நடவு அட்டவணை மற்றும் களக் குறிப்புகளுக்குப் பயிர்/மரக் கார்டைத் தொடவும்.",
+                cropsSectionChip: "பொருத்தமான பயிர்கள், செடிகள் & மரங்கள்",
+                compareTitle: "பயிர் ஒப்பீடு (இரண்டு பயிர்களை ஒப்பிட)",
+                lblCompareA: "முதல் பயிர்:",
+                lblCompareB: "இரண்டாவது பயிர்:",
+                backToUploadBtn: "← வேறு மண் படத்தை அப்லோட் செய்",
+                bottomRecText: "நீர் தேவை, வளரும் காலம், 7 நாள் மழை கணிப்பு மற்றும் நடவு அட்டவணையைப் பார்க்க மேலே உள்ள பயிர் கார்டைத் தேர்ந்தெடுக்கவும்.",
+                openLabBtn: "லேப் விவரம் பார்க்க →",
+                labTabTitle: "மண் ஆய்வக சோதனை & கன்று / பயிர் பொருத்தம்",
+                labTabDesc: "Lab அறிக்கையில் உள்ள pH, N, P, K, கரிமச் சத்து மற்றும் EC மதிப்புகளை உள்ளிட்டு பொருத்தத்தைக் கணிக்கவும்.",
+                lblLabPh: "மண் pH அளவு:",
+                lblLabN: "நைட்ரஜன் — N (kg/ha):",
+                lblLabP: "பாஸ்பரஸ் — P (kg/ha):",
+                lblLabK: "பொட்டாசியம் — K (kg/ha):",
+                lblLabOc: "கரிமச் சத்து (%):",
+                lblLabEc: "EC — உப்புத்தன்மை (dS/m):",
+                lblLabTarget: "பயிர் / கன்று வகை:",
+                optLabAll: "அனைத்து மரங்கள், கன்றுகள் & பயிர்கள்",
+                optLabTrees: "மரங்கள் & கன்றுகள் மட்டும்",
+                optLabCrops: "பயிர் வகைகள் மட்டும்",
+                runLabBtn: "லேப் பொருத்தத்தைக் கணி →",
+                btnPresetAcid: "மாதிரி: அமில மண்",
+                btnPresetAlkaline: "மாதிரி: கார மண் / குறைந்த K"
+            }
+        };
+
+        function getLocalizedCropName(rawName) {
+            if (currentLang !== "ta") return rawName;
+            return CROP_NAME_TA[rawName] || rawName;
+        }
+
+        function getLocalizedWater(rawWater) {
+            if (currentLang !== "ta") return rawWater;
+            return WATER_TA[rawWater] || rawWater;
+        }
+
+        function getLocalizedDuration(rawDuration) {
+            if (currentLang !== "ta") return rawDuration;
+            return DURATION_TA[rawDuration] || rawDuration;
+        }
+
+        function getLocalizedMonth(m) {
+            return MONTH_LABELS[m]?.[currentLang] || m;
+        }
+
+        function getLocalizedSeason(s) {
+            return SEASON_LABELS[s]?.[currentLang] || s;
+        }
+
+        function getLocalizedSoil(soilKey) {
+            const obj = SOIL_LABELS[soilKey];
+            if (!obj) return soilKey;
+            return currentLang === "ta" ? `${obj.ta} (${soilKey.replace("_", " ")})` : obj.en;
+        }
+
+        function getRainGuidanceText(totalRainMm, waterReqRaw) {
+            const highWater = /high|அதிகம்/i.test(waterReqRaw || "");
+            if (totalRainMm >= 40) {
+                return currentLang === "ta"
+                    ? `அடுத்த 7 நாட்களில் சுமார் ${totalRainMm.toFixed(1)} மி.மீ மழை எதிர்பார்க்கப்படுகிறது; நிலத்தில் தண்ணீர் தேங்காமல் வடிகாலைக் கவனிக்கவும்.`
+                    : `~${totalRainMm.toFixed(1)} mm rain expected over 7 days; watch drainage so root zones do not stay waterlogged.`;
+            }
+            if (totalRainMm >= 10) {
+                return currentLang === "ta"
+                    ? `அடுத்த 7 நாட்களில் மிதமான மழை (~${totalRainMm.toFixed(1)} மி.மீ) எதிர்பார்க்கப்படுகிறது; மண் ஈரத்தைப் பார்த்துத் தேவைக்கேற்ப நீர்ப் பாசனம் செய்யவும்.`
+                    : `Moderate rain (~${totalRainMm.toFixed(1)} mm) expected over 7 days; supplement with irrigation based on soil moisture.`;
+            }
+            return currentLang === "ta"
+                ? `அடுத்த 7 நாட்களில் மழை குறைவாக (~${totalRainMm.toFixed(1)} மி.மீ) இருக்க வாய்ப்புள்ளது; ${highWater ? "நீர் தேவை அதிகம் உள்ளதால் திட்டமிட்ட பாசனம் அவசியம்." : "ஈரப்பதத்தைக் காத்துத் திட்டமிட்ட நீர்ப் பாசனம் செய்யவும்."}`
+                : `Low rain (~${totalRainMm.toFixed(1)} mm) expected over 7 days; ${highWater ? "plan regular irrigation as water need is high." : "conserve soil moisture and schedule irrigation as needed."}`;
+        }
+
+        function buildPlantingTimeline(durationRaw, monthRaw) {
+            const mText = getLocalizedMonth(monthRaw);
+            const isPerennial = /perennial|பல்லாண்டு/i.test(durationRaw || "");
+
+            if (currentLang === "ta") {
+                if (isPerennial) {
+                    return [
+                        { step: "படி 1", title: `நிலம் தயார் செய்தல் (${mText})`, desc: "குழி எடுத்து மக்கிய தொழுஉரம் மற்றும் நல்ல வடிகால் வசதியை அமைக்கவும்." },
+                        { step: "படி 2", title: "கன்று / செடி நடவு", desc: "நல்ல வெளிச்சம் மற்றும் சீரான ஈரப்பதத்தில் கன்றுகளை நடவு செய்யவும்." },
+                        { step: "படி 3", title: "தொடர் பராமரிப்பு", desc: "மழை மற்றும் பருவத்திற்கேற்ப நீர்ப் பாசனம், களை நீக்கம் மற்றும் உர மேலாண்மை செய்யவும்." },
+                        { step: "படி 4", title: "பலன் / அறுவடை", desc: "உங்கள் பராமரிப்பு மற்றும் வளர்ச்சிக்கு ஏற்பப் பலன் எடுக்கவும்." }
+                    ];
+                }
+                return [
+                    { step: "படி 1", title: `நிலம் தயார் செய்தல் (${mText})`, desc: "உழவு செய்து, தொழுஉரம் கலந்து நிலத்தைச் சமப்படுத்தவும்." },
+                    { step: "படி 2", title: "விதைப்பு / நடவு", desc: "தேர்ந்தெடுத்த மாதத்தில் தரமான விதை அல்லது நாற்றுகளை நடவு செய்யவும்." },
+                    { step: "படி 3", title: "நீர்ப் பாசனம் & பராமரிப்பு", desc: `${durationRaw} வளரும் காலத்தில் மழைக்கு ஏற்பப் பாசனம் மற்றும் பராமரிப்பு செய்யவும்.` },
+                    { step: "படி 4", title: "அறுவடை", desc: "பயிர் முதிர்ச்சி அடைந்தவுடன் சரியான நேரத்தில் அறுவடை செய்யவும்." }
+                ];
+            }
+
+            if (isPerennial) {
+                return [
+                    { step: "Stage 1", title: `Land Prep (${monthRaw})`, desc: "Prepare pits/basins with organic manure and ensure drainage." },
+                    { step: "Stage 2", title: "Sapling Planting", desc: "Plant healthy saplings with root-zone moisture care." },
+                    { step: "Stage 3", title: "Ongoing Care", desc: "Maintain periodic irrigation, weeding, and nutrient schedule." },
+                    { step: "Stage 4", title: "Harvest / Bearing", desc: "Harvest as the crop or tree reaches maturity based on care." }
+                ];
+            }
+            return [
+                { step: "Stage 1", title: `Land Prep (${monthRaw})`, desc: "Till soil, incorporate organic matter, and level seedbed." },
+                { step: "Stage 2", title: "Sowing / Planting", desc: "Sow seeds or transplant seedlings during the selected window." },
+                { step: "Stage 3", title: "Care & Irrigation", desc: `Manage water and crop care across ${durationRaw}.` },
+                { step: "Stage 4", title: "Harvest", desc: "Harvest at maturity based on crop growth and field care." }
+            ];
+        }
+
+        function populateComparisonSelectors(details) {
+            const selA = document.getElementById("compareCropA");
+            const selB = document.getElementById("compareCropB");
+            if (!details || details.length === 0) {
+                selA.innerHTML = "";
+                selB.innerHTML = "";
+                document.getElementById("compareTableWrap").innerHTML = "";
+                return;
+            }
+
+            const prevA = selA.value;
+            const prevB = selB.value;
+
+            const optionsHtml = details.map(item => {
+                const label = getLocalizedCropName(item.name);
+                return `<option value="${item.name}">${label}</option>`;
+            }).join("");
+
+            selA.innerHTML = optionsHtml;
+            selB.innerHTML = optionsHtml;
+
+            if (details.some(d => d.name === prevA)) selA.value = prevA;
+            if (details.some(d => d.name === prevB)) {
+                selB.value = prevB;
+            } else if (details.length > 1) {
+                selB.selectedIndex = 1;
+            }
+
+            renderCropComparison();
+        }
+
+        function renderCropComparison() {
+            const wrap = document.getElementById("compareTableWrap");
+            if (!currentPrediction || !currentPrediction.crop_details || currentPrediction.crop_details.length === 0) {
+                wrap.innerHTML = "";
+                return;
+            }
+
+            const list = currentPrediction.crop_details;
+            const nameA = document.getElementById("compareCropA").value || list[0].name;
+            const nameB = document.getElementById("compareCropB").value || (list[1] ? list[1].name : list[0].name);
+
+            const itemA = list.find(x => x.name === nameA) || list[0];
+            const itemB = list.find(x => x.name === nameB) || list[0];
+
+            const labelA = getLocalizedCropName(itemA.name);
+            const labelB = getLocalizedCropName(itemB.name);
+
+            const totalRain = latestSevenDayForecast ? latestSevenDayForecast.totalRainMm : 0;
+
+            wrap.innerHTML = `
+                <table class="detail-table" style="margin-bottom: 0;">
+                    <thead>
+                        <tr>
+                            <th>${currentLang === "ta" ? "ஒப்பீட்டு அம்சம்" : "Comparison Factor"}</th>
+                            <th>${labelA}</th>
+                            <th>${labelB}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>${currentLang === "ta" ? "நீர் தேவை" : "Water Requirement"}</strong></td>
+                            <td>${getLocalizedWater(itemA.water)}</td>
+                            <td>${getLocalizedWater(itemB.water)}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>${currentLang === "ta" ? "வளரும் காலம்" : "Growing Duration"}</strong></td>
+                            <td>${getLocalizedDuration(itemA.duration)}</td>
+                            <td>${getLocalizedDuration(itemB.duration)}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>${currentLang === "ta" ? "7 நாள் மழை & பாசனக் குறிப்பு" : "7-Day Rain & Field Note"}</strong></td>
+                            <td>${getRainGuidanceText(totalRain, itemA.water)}</td>
+                            <td>${getRainGuidanceText(totalRain, itemB.water)}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function updateLanguageUI() {
+            const t = UI_TEXT[currentLang];
+            document.documentElement.lang = currentLang === "ta" ? "ta" : "en";
+            document.getElementById("langToggleBtn").textContent = t.langBtn;
+            document.getElementById("logoutBtn").textContent = t.logoutBtn;
+            document.getElementById("brandTitle").textContent = t.brandTitle;
+            document.getElementById("brandSubtitle").textContent = t.brandSubtitle;
+            document.getElementById("loginTitle").textContent = t.loginTitle;
+            document.getElementById("loginSubtitle").textContent = t.loginSubtitle;
+            document.getElementById("nameLabel").textContent = t.nameLabel;
+            document.getElementById("userNameInput").placeholder = t.namePlaceholder;
+            document.getElementById("emailLabel").textContent = t.emailLabel;
+            document.getElementById("userEmailInput").placeholder = t.emailPlaceholder;
+            document.getElementById("loginNote").textContent = t.loginNote;
+            document.getElementById("loginBtn").textContent = t.loginBtn;
+
+            document.getElementById("tabStep1").textContent = t.tab1;
+            document.getElementById("tabStep2").textContent = t.tab2;
+            document.getElementById("tabStep3").textContent = t.tab3;
+            document.getElementById("tabStep4").textContent = t.tab4;
+
+            document.getElementById("p1HeroTitle").textContent = t.p1HeroTitle;
+            document.getElementById("p1CardTitle").textContent = t.p1CardTitle;
+            document.getElementById("p1CardDesc").textContent = t.p1CardDesc;
+            document.getElementById("monthLabel").textContent = t.monthLabel;
+            document.getElementById("seasonLabel").textContent = t.seasonLabel;
+            document.getElementById("locationLabel").textContent = t.locationLabel;
+            document.getElementById("gpsBtn").textContent = t.gpsBtn;
+            document.getElementById("fileLabel").textContent = t.fileLabel;
+            document.getElementById("predictBtn").textContent = t.predictBtn;
+
+            document.getElementById("advisoryPillTitle").textContent = t.advisoryPillTitle;
+            document.getElementById("advisorySubtitle").textContent = t.advisorySubtitle;
+            document.getElementById("cropsSectionChip").textContent = t.cropsSectionChip;
+            document.getElementById("compareTitle").textContent = t.compareTitle;
+            document.getElementById("lblCompareA").textContent = t.lblCompareA;
+            document.getElementById("lblCompareB").textContent = t.lblCompareB;
+            document.getElementById("backToUploadBtn").textContent = t.backToUploadBtn;
+            document.getElementById("bottomRecText").textContent = t.bottomRecText;
+            document.getElementById("openLabBtn").textContent = t.openLabBtn;
+
+            document.getElementById("labTabTitle").textContent = t.labTabTitle;
+            document.getElementById("labTabDesc").textContent = t.labTabDesc;
+            document.getElementById("lblLabPh").textContent = t.lblLabPh;
+            document.getElementById("lblLabN").textContent = t.lblLabN;
+            document.getElementById("lblLabP").textContent = t.lblLabP;
+            document.getElementById("lblLabK").textContent = t.lblLabK;
+            document.getElementById("lblLabOc").textContent = t.lblLabOc;
+            document.getElementById("lblLabEc").textContent = t.lblLabEc;
+            document.getElementById("lblLabTarget").textContent = t.lblLabTarget;
+            document.getElementById("optLabAll").textContent = t.optLabAll;
+            document.getElementById("optLabTrees").textContent = t.optLabTrees;
+            document.getElementById("optLabCrops").textContent = t.optLabCrops;
+            document.getElementById("runLabBtn").textContent = t.runLabBtn;
+            document.getElementById("btnPresetAcid").textContent = t.btnPresetAcid;
+            document.getElementById("btnPresetAlkaline").textContent = t.btnPresetAlkaline;
+
+            document.querySelectorAll("#monthSelect option, #season option, #locationSelect option").forEach(opt => {
+                const val = opt.getAttribute(currentLang === "ta" ? "data-ta" : "data-en");
+                if (val) opt.textContent = val;
+            });
+
+            const activeStep = getCurrentActiveStep();
+            const indicator = document.getElementById("stepIndicator");
+            if (!document.getElementById("appView").classList.contains("active")) {
+                indicator.textContent = currentLang === "ta" ? "உள்நுழைக" : "Sign In";
+            } else if (activeStep === 4) {
+                indicator.textContent = currentLang === "ta" ? "லேப் பகுதி" : "Lab Details";
+            } else {
+                indicator.textContent = currentLang === "ta" ? `படி ${activeStep} / 3` : `Step ${activeStep} / 3`;
+            }
+
+            syncMonthAndSeason(false);
+            updateLocationStatusLabel();
+            if (currentPrediction) {
+                renderAdvisoryPage(currentPrediction);
+            }
+            if (lastSelectedCrop) {
+                renderYieldPage(lastSelectedCrop.rawName, lastSelectedCrop.water, lastSelectedCrop.duration);
+            }
+        }
+
+        function getCurrentActiveStep() {
+            if (document.getElementById("page4").classList.contains("active")) return 4;
+            if (document.getElementById("page3").classList.contains("active")) return 3;
+            if (document.getElementById("page2").classList.contains("active")) return 2;
+            return 1;
+        }
+
+        function syncMonthAndSeason(forceSeasonToMonth = true) {
+            const month = document.getElementById("monthSelect").value;
+            const seasonSelect = document.getElementById("season");
+            const mappedSeason = MONTH_SEASON_MAP[month] || "All";
+
+            if (forceSeasonToMonth) {
+                seasonSelect.value = mappedSeason;
+            }
+
+            const chosenSeason = seasonSelect.value;
+            const hintEl = document.getElementById("monthAutoHint");
+            const syncEl = document.getElementById("seasonSyncStatus");
+            const mTa = getLocalizedMonth(month);
+            const mapTa = getLocalizedSeason(mappedSeason);
+            const chosenTa = getLocalizedSeason(chosenSeason);
+
+            if (currentLang === "ta") {
+                hintEl.textContent = month === "All Months"
+                    ? "அனைத்து மாதங்களும் தேர்ந்தெடுக்கப்பட்டுள்ளது → அனைத்து சீசன்களும் பொருந்தும்."
+                    : `${mTa} மாதத்திற்குப் பொருத்தமான சீசன்: ${mapTa}`;
+                syncEl.textContent = chosenSeason === mappedSeason
+                    ? `சீசன் (${chosenTa}) மாதத்துடன் ஒத்திசைக்கப்பட்டது.`
+                    : `தேர்ந்தெடுத்த சீசன்: ${chosenTa} (மாதப் பரிந்துரை: ${mapTa})`;
+            } else {
+                hintEl.textContent = month === "All Months"
+                    ? "All Months selected → All seasons supported."
+                    : `Suggested season for ${month}: ${mappedSeason}`;
+                syncEl.textContent = chosenSeason === mappedSeason
+                    ? `Season (${chosenSeason}) synced with ${month}.`
+                    : `Selected season: ${chosenSeason} (Month default: ${mappedSeason})`;
+            }
+        }
+
+        function updateLocationStatusLabel() {
+            const locEl = document.getElementById("locStatusTxt");
+            const district = document.getElementById("locationSelect").value;
+            const distText = document.querySelector(`#locationSelect option[value="${district}"]`)?.textContent || district;
+            if (gpsCoords) {
+                locEl.textContent = currentLang === "ta"
+                    ? `GPS இருப்பிடம்: ${gpsCoords.lat.toFixed(2)}, ${gpsCoords.lon.toFixed(2)}`
+                    : `GPS Location: ${gpsCoords.lat.toFixed(2)}, ${gpsCoords.lon.toFixed(2)}`;
+            } else {
+                locEl.textContent = currentLang === "ta"
+                    ? `வானிலை இடம்: ${distText}`
+                    : `Weather location: ${district}`;
+            }
+        }
+
+        function useCurrentLocation() {
+            const locEl = document.getElementById("locStatusTxt");
+            if (!navigator.geolocation) {
+                locEl.textContent = currentLang === "ta"
+                    ? "இந்த பிரவுசரில் GPS ஆதரவு இல்லை; மாவட்டம் பயன்படுத்தப்படும்."
+                    : "Geolocation not supported; using selected district.";
+                return;
+            }
+            locEl.textContent = currentLang === "ta" ? "GPS இருப்பிடம் எடுக்கப்படுகிறது..." : "Fetching GPS location...";
+            navigator.geolocation.getCurrentPosition(
+                pos => {
+                    gpsCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+                    updateLocationStatusLabel();
+                },
+                () => {
+                    gpsCoords = null;
+                    updateLocationStatusLabel();
+                }
+            );
+        }
+
+        function goToStep(stepNum) {
+            document.getElementById("page1").classList.toggle("active", stepNum === 1);
+            document.getElementById("page2").classList.toggle("active", stepNum === 2);
+            document.getElementById("page3").classList.toggle("active", stepNum === 3);
+            document.getElementById("page4").classList.toggle("active", stepNum === 4);
+
+            document.getElementById("tabStep1").classList.toggle("active", stepNum === 1);
+            document.getElementById("tabStep2").classList.toggle("active", stepNum === 2);
+            document.getElementById("tabStep3").classList.toggle("active", stepNum === 3);
+            document.getElementById("tabStep4").classList.toggle("active", stepNum === 4);
+
+            const indicator = document.getElementById("stepIndicator");
+            if (stepNum === 4) {
+                indicator.textContent = currentLang === "ta" ? "லேப் பகுதி" : "Lab Details";
+            } else {
+                indicator.textContent = currentLang === "ta" ? `படி ${stepNum} / 3` : `Step ${stepNum} / 3`;
+            }
+        }
+
+        function logoutUser() {
+            localStorage.removeItem("agriAdvisorUser");
+            document.getElementById("appView").classList.remove("active");
+            document.getElementById("loginView").style.display = "flex";
+            document.getElementById("userBadge").style.display = "none";
+            document.getElementById("logoutBtn").style.display = "none";
+            document.getElementById("stepIndicator").textContent = currentLang === "ta" ? "உள்நுழைக" : "Sign In";
+        }
+
+        function showLoggedInApp(user) {
+            document.getElementById("loginView").style.display = "none";
+            document.getElementById("appView").classList.add("active");
+            const badge = document.getElementById("userBadge");
+            badge.textContent = `${user.name} (${user.email})`;
+            badge.style.display = "inline-block";
+            document.getElementById("logoutBtn").style.display = "inline-block";
+            goToStep(1);
+        }
+
+        function renderSevenDayForecastCard(locLabel) {
+            const rainCard = document.getElementById("sevenDayRainCard");
+            if (!latestSevenDayForecast || !latestSevenDayForecast.days || latestSevenDayForecast.days.length === 0) {
+                rainCard.innerHTML = `
+                    <h3>${currentLang === "ta" ? `7 நாள் மழை கணிப்பு — ${locLabel}` : `7-Day Rain Forecast — ${locLabel}`}</h3>
+                    <div class="weather-stat">${currentLang === "ta" ? "7 நாள் மழைத் தரவு ஏற்றப்படுகிறது..." : "Loading 7-day rain forecast..."}</div>
+                `;
+                return;
+            }
+
+            const totalMm = latestSevenDayForecast.totalRainMm;
+            const rainyDays = latestSevenDayForecast.rainyDays;
+
+            const summaryLine = currentLang === "ta"
+                ? `மொத்த 7 நாள் மழை: <strong>${totalMm.toFixed(1)} மி.மீ</strong> (${rainyDays} மழை நாட்கள்)`
+                : `7-Day Total Rain: <strong>${totalMm.toFixed(1)} mm</strong> (${rainyDays} rainy days)`;
+
+            const rowsHtml = latestSevenDayForecast.days.map(d => `
+                <tr>
+                    <td>${d.date}</td>
+                    <td>${d.rainMm.toFixed(1)} mm</td>
+                    <td>${d.minC ?? "—"}°C – ${d.maxC ?? "—"}°C</td>
+                </tr>
+            `).join("");
+
+            rainCard.innerHTML = `
+                <h3>${currentLang === "ta" ? `7 நாள் மழை கணிப்பு — ${locLabel}` : `7-Day Rain Forecast — ${locLabel}`}</h3>
+                <div class="weather-stat">${summaryLine}</div>
+                <table class="forecast-table">
+                    <thead>
+                        <tr>
+                            <th>${currentLang === "ta" ? "தேதி" : "Date"}</th>
+                            <th>${currentLang === "ta" ? "மழை" : "Rain"}</th>
+                            <th>${currentLang === "ta" ? "வெப்பநிலை" : "Temp"}</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+            `;
+        }
+
+        async function loadWeatherForSelection(district) {
+            let lat = 9.8433, lon = 78.4809;
+            let locLabel = district;
+
+            if (gpsCoords) {
+                lat = gpsCoords.lat;
+                lon = gpsCoords.lon;
+                locLabel = currentLang === "ta"
+                    ? `GPS (${lat.toFixed(2)}, ${lon.toFixed(2)})`
+                    : `GPS (${lat.toFixed(2)}, ${lon.toFixed(2)})`;
+            } else {
+                if (DISTRICT_COORDS[district]) {
+                    [lat, lon] = DISTRICT_COORDS[district];
+                }
+                locLabel = currentLang === "ta"
+                    ? (document.querySelector(`#locationSelect option[value="${district}"]`)?.textContent || district)
+                    : district;
+            }
+
+            const weatherCard = document.getElementById("currentWeatherCard");
+            weatherCard.innerHTML = `
+                <h3>${currentLang === "ta" ? `தற்போதைய வானிலை — ${locLabel}` : `Current Weather — ${locLabel}`}</h3>
+                <div class="weather-stat">${currentLang === "ta" ? "வானிலை விவரம் ஏற்றப்படுகிறது..." : "Loading live weather..."}</div>
+            `;
+            renderSevenDayForecastCard(locLabel);
+
+            try {
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,precipitation,wind_speed_10m&daily=precipitation_sum,temperature_2m_max,temperature_2m_min&forecast_days=7&timezone=auto`;
+                const resp = await fetch(url);
+                const wData = await resp.json();
+                const curr = wData.current || {};
+                const daily = wData.daily || {};
+
+                weatherCard.innerHTML = `
+                    <h3>${currentLang === "ta" ? `தற்போதைய வானிலை — ${locLabel}` : `Current Weather — ${locLabel}`}</h3>
+                    <div class="weather-stat"><strong>${currentLang === "ta" ? "வெப்பநிலை:" : "Temperature:"}</strong> ${curr.temperature_2m ?? "—"} °C</div>
+                    <div class="weather-stat"><strong>${currentLang === "ta" ? "தற்போதைய மழை:" : "Current Rain:"}</strong> ${curr.precipitation ?? 0} mm</div>
+                    <div class="weather-stat"><strong>${currentLang === "ta" ? "காற்றின் வேகம்:" : "Wind Speed:"}</strong> ${curr.wind_speed_10m ?? "—"} km/h</div>
+                `;
+
+                const times = daily.time || [];
+                const rains = daily.precipitation_sum || [];
+                const maxs = daily.temperature_2m_max || [];
+                const mins = daily.temperature_2m_min || [];
+
+                let totalRainMm = 0;
+                let rainyDays = 0;
+                const days = times.map((dt, idx) => {
+                    const r = Number(rains[idx] ?? 0);
+                    totalRainMm += r;
+                    if (r > 0.1) rainyDays += 1;
+                    return {
+                        date: dt,
+                        rainMm: r,
+                        maxC: maxs[idx],
+                        minC: mins[idx]
+                    };
+                });
+
+                latestSevenDayForecast = { totalRainMm, rainyDays, days };
+                renderSevenDayForecastCard(locLabel);
+                renderCropComparison();
+                if (lastSelectedCrop && document.getElementById("page3").classList.contains("active")) {
+                    renderYieldPage(lastSelectedCrop.rawName, lastSelectedCrop.water, lastSelectedCrop.duration);
+                }
+            } catch (e) {
+                weatherCard.innerHTML = `
+                    <h3>${currentLang === "ta" ? `தற்போதைய வானிலை — ${locLabel}` : `Current Weather — ${locLabel}`}</h3>
+                    <div class="weather-stat">${currentLang === "ta" ? "நேரடி வானிலைத் தரவைப் பெற முடியவில்லை." : "Live weather unavailable right now."}</div>
+                `;
+                document.getElementById("sevenDayRainCard").innerHTML = `
+                    <h3>${currentLang === "ta" ? `7 நாள் மழை கணிப்பு — ${locLabel}` : `7-Day Rain Forecast — ${locLabel}`}</h3>
+                    <div class="weather-stat">${currentLang === "ta" ? "7 நாள் மழைக் கணிப்பைப் பெற முடியவில்லை." : "7-day rain forecast unavailable right now."}</div>
+                `;
+            }
+        }
+
+        function renderAdvisoryPage(data) {
+            const soilKey = data.soil_type;
+            const soilText = getLocalizedSoil(soilKey);
+            const month = document.getElementById("monthSelect").value;
+            const season = document.getElementById("season").value;
+            const district = document.getElementById("locationSelect").value;
+
+            const warnBanner = document.getElementById("lowConfBanner");
+            if (data.confidence < 60) {
+                warnBanner.style.display = "block";
+                warnBanner.textContent = currentLang === "ta"
+                    ? `கணிப்பு நம்பகத்தன்மை (${data.confidence}%) குறைவாக உள்ளது; தெளிவான மண் படத்தை மீண்டும் அப்லோட் செய்யவும்.`
+                    : `Prediction confidence (${data.confidence}%) is low; consider uploading a clearer soil photo.`;
+            } else {
+                warnBanner.style.display = "none";
+            }
+
+            const seasonText = getLocalizedSeason(season);
+            const monthText = getLocalizedMonth(month);
+            const districtText = currentLang === "ta"
+                ? (document.querySelector(`#locationSelect option[value="${district}"]`)?.textContent || district)
+                : district;
+
+            document.getElementById("soilSummaryMeta").innerHTML = `
+                <span><strong>${currentLang === "ta" ? "மண் வகை:" : "Soil Type:"}</strong> ${soilText} (${data.confidence}%)</span>
+                <span><strong>${currentLang === "ta" ? "சீசன்:" : "Season:"}</strong> ${seasonText}</span>
+                <span><strong>${currentLang === "ta" ? "மாதம்:" : "Month:"}</strong> ${monthText}</span>
+                <span><strong>${currentLang === "ta" ? "மாவட்டம்:" : "District:"}</strong> ${districtText}</span>
+            `;
+
+            const seasonNoteText = currentLang === "ta"
+                ? (season === "All" || !season
+                    ? "அனைத்து சீசன்களுக்கும் ஏற்ற பயிர்கள் காட்டப்பட்டுள்ளன."
+                    : `${seasonText} சீசனுக்கு ஏற்ற பயிர்கள் காட்டப்பட்டுள்ளன.`)
+                : data.season_note;
+
+            document.getElementById("topPredsWrap").innerHTML = `
+                <span class="pred-chip">${seasonNoteText}</span>
+            `;
+
+            const careTipText = currentLang === "ta"
+                ? (SOIL_CARE_TA[soilKey] || data.care_tips)
+                : data.care_tips;
+
+            document.getElementById("careTipsBox").innerHTML = `
+                <strong>${currentLang === "ta" ? "மண் பராமரிப்பு குறிப்புகள்:" : "Soil Care Tips:"}</strong> ${careTipText}
+            `;
+
+            const grid = document.getElementById("cropsGrid");
+            const details = data.crop_details || [];
+            grid.innerHTML = details.map(item => {
+                const rawName = item.name;
+                const displayCropName = getLocalizedCropName(rawName);
+                const waterText = getLocalizedWater(item.water);
+                const durationText = getLocalizedDuration(item.duration);
+                const safeName = rawName.replace(/'/g, "\\'");
+                const safeWater = item.water.replace(/'/g, "\\'");
+                const safeDuration = item.duration.replace(/'/g, "\\'");
+
+                return `
+                    <div class="crop-card" onclick="openYieldPage('${safeName}', '${safeWater}', '${safeDuration}')">
+                        <div class="crop-card-top">
+                            <span class="crop-name">${displayCropName}</span>
+                            <span class="crop-tag">${currentLang === "ta" ? "பொருத்தம்" : "Recommended"}</span>
+                        </div>
+                        <div class="crop-line"><strong>${currentLang === "ta" ? "நீர் தேவை:" : "Water:"}</strong> ${waterText}</div>
+                        <div class="crop-line"><strong>${currentLang === "ta" ? "வளரும் காலம்:" : "Duration:"}</strong> ${durationText}</div>
+                        <div class="crop-bar-track"><div class="crop-bar-fill"></div></div>
+                        <span class="crop-select-hint">${currentLang === "ta" ? "வழிகாட்டி பார்க்கத் தொடவும் →" : "Tap for Guide & Rain →"}</span>
+                    </div>
+                `;
+            }).join("");
+
+            populateComparisonSelectors(details);
+            loadWeatherForSelection(district);
+        }
+
+        function renderYieldPage(cropName, water, duration) {
+            if (!currentPrediction) return;
+            const soilText = getLocalizedSoil(currentPrediction.soil_type);
+            const month = document.getElementById("monthSelect").value;
+            const monthText = getLocalizedMonth(month);
+            const displayCropName = getLocalizedCropName(cropName);
+            const waterText = getLocalizedWater(water);
+            const durationText = getLocalizedDuration(duration);
+            const careTipText = currentLang === "ta"
+                ? (SOIL_CARE_TA[currentPrediction.soil_type] || currentPrediction.care_tips)
+                : currentPrediction.care_tips;
+
+            const totalRain = latestSevenDayForecast ? latestSevenDayForecast.totalRainMm : 0;
+            const rainDays = latestSevenDayForecast ? latestSevenDayForecast.rainyDays : 0;
+            const rainSummaryVal = currentLang === "ta"
+                ? `${totalRain.toFixed(1)} மி.மீ (${rainDays} நாட்கள்)`
+                : `${totalRain.toFixed(1)} mm (${rainDays} rainy days)`;
+            const rainGuideVal = getRainGuidanceText(totalRain, water);
+            const timelineSteps = buildPlantingTimeline(durationText, month);
+
+            document.getElementById("yieldResultContainer").innerHTML = `
+                <div class="yield-header">
+                    <div>
+                        <h2>${displayCropName} — ${currentLang === "ta" ? "பயிர் & மழை வழிகாட்டி" : "Crop & Rain Guide"}</h2>
+                        <p style="font-size: 0.85rem; color: #e8faef;">${soilText} • ${monthText}</p>
+                    </div>
+                    <span class="step-pill">${soilText}</span>
+                </div>
+
+                <div class="yield-metrics-grid">
+                    <div class="metric-box">
+                        <span>${currentLang === "ta" ? "அடுத்த 7 நாள் மழை கணிப்பு" : "7-Day Rain Forecast"}</span>
+                        <strong>${rainSummaryVal}</strong>
+                    </div>
+                    <div class="metric-box">
+                        <span>${currentLang === "ta" ? "நீர் தேவை" : "Water Requirement"}</span>
+                        <strong>${waterText}</strong>
+                    </div>
+                    <div class="metric-box">
+                        <span>${currentLang === "ta" ? "வளரும் காலம்" : "Growing Duration"}</span>
+                        <strong>${durationText}</strong>
+                    </div>
+                </div>
+
+                <div class="glass-block care-box" style="margin-bottom: 14px;">
+                    <strong>${currentLang === "ta" ? "மழை & பாசனக் கவனிப்பு:" : "Rain & Irrigation Note:"}</strong> ${rainGuideVal}
+                </div>
+
+                <div class="glass-block care-box" style="margin-bottom: 16px;">
+                    <strong>${currentLang === "ta" ? "மண் பராமரிப்பு:" : "Soil Care Tips:"}</strong> ${careTipText}
+                </div>
+
+                <div style="font-weight: 700; font-size: 1rem; margin-bottom: 8px;">
+                    ${currentLang === "ta" ? "நடவு முதல் அறுவடை வரையிலான எளிய கால அட்டவணை" : "Planting-to-Harvest Timeline"}
+                </div>
+                <div class="timeline-grid">
+                    ${timelineSteps.map(st => `
+                        <div class="timeline-step">
+                            <span>${st.step}</span>
+                            <strong>${st.title}</strong>
+                            <p>${st.desc}</p>
+                        </div>
+                    `).join("")}
+                </div>
+
+                <table class="detail-table">
+                    <thead>
+                        <tr>
+                            <th>${currentLang === "ta" ? "அம்சம்" : "Parameter"}</th>
+                            <th>${currentLang === "ta" ? "விவரம்" : "Guidance"}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>${currentLang === "ta" ? "தேர்ந்தெடுத்த பயிர்" : "Selected Crop"}</td><td>${displayCropName}</td></tr>
+                        <tr><td>${currentLang === "ta" ? "கண்டறியப்பட்ட மண்" : "Detected Soil"}</td><td>${soilText} (${currentPrediction.confidence}%)</td></tr>
+                        <tr><td>${currentLang === "ta" ? "மாதம்" : "Month"}</td><td>${monthText}</td></tr>
+                        <tr><td>${currentLang === "ta" ? "7 நாள் மழை கணிப்பு" : "7-Day Rain Forecast"}</td><td>${rainSummaryVal}</td></tr>
+                        <tr><td>${currentLang === "ta" ? "நீர் தேவை" : "Water Requirement"}</td><td>${waterText}</td></tr>
+                        <tr><td>${currentLang === "ta" ? "வளரும் காலம்" : "Growing Duration"}</td><td>${durationText}</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="action-row">
+                    <button type="button" class="btn-outline" onclick="goToStep(2)">← ${currentLang === "ta" ? "பயிர்களுக்குச் செல்" : "Back to Crops"}</button>
+                    <button type="button" class="btn-green" onclick="goToStep(1)">${currentLang === "ta" ? "மற்றொரு மண் படத்தை அப்லோட் செய்" : "← Upload Another Soil"}</button>
+                </div>
+            `;
+        }
+
+        function openYieldPage(cropName, water, duration) {
+            lastSelectedCrop = { rawName: cropName, water, duration };
+            renderYieldPage(cropName, water, duration);
+            goToStep(3);
+        }
+
+        function applyLabPreset(mode) {
+            if (mode === "acid") {
+                document.getElementById("labPh").value = "5.2";
+                document.getElementById("labN").value = "165";
+                document.getElementById("labP").value = "16";
+                document.getElementById("labK").value = "130";
+                document.getElementById("labOc").value = "0.48";
+                document.getElementById("labEc").value = "0.25";
+            } else {
+                document.getElementById("labPh").value = "8.1";
+                document.getElementById("labN").value = "175";
+                document.getElementById("labP").value = "22";
+                document.getElementById("labK").value = "115";
+                document.getElementById("labOc").value = "0.38";
+                document.getElementById("labEc").value = "1.75";
+            }
+            runLabPrediction();
+        }
+
+        async function runLabPrediction() {
+            const payload = {
+                ph: parseFloat(document.getElementById("labPh").value) || 6.8,
+                n: parseFloat(document.getElementById("labN").value) || 240,
+                p: parseFloat(document.getElementById("labP").value) || 28,
+                k: parseFloat(document.getElementById("labK").value) || 185,
+                oc: parseFloat(document.getElementById("labOc").value) || 0.62,
+                ec: parseFloat(document.getElementById("labEc").value) || 0.35,
+                target: document.getElementById("labTarget").value
+            };
+
+            try {
+                const res = await fetch("/lab-predict", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    document.getElementById("labSummaryLine").textContent = data.error || "Lab prediction error";
+                    return;
+                }
+
+                const phStatus = currentLang === "ta" ? data.ph_status_ta : data.ph_status_en;
+                document.getElementById("labSummaryLine").textContent = currentLang === "ta"
+                    ? `Lab சுருக்கம்: pH ${data.lab.ph} (${phStatus}) • N: ${data.lab.n} • P: ${data.lab.p} • K: ${data.lab.k} • EC: ${data.lab.ec} dS/m`
+                    : `Lab Summary: pH ${data.lab.ph} (${phStatus}) • N: ${data.lab.n} • P: ${data.lab.p} • K: ${data.lab.k} • EC: ${data.lab.ec} dS/m`;
+
+                document.getElementById("labSuitabilityCards").innerHTML = (data.suitability || []).map(item => {
+                    let badgeCls = "";
+                    let label = currentLang === "ta" ? "மிக ஏற்றது" : "High Fit";
+                    if (item.score < 55) {
+                        badgeCls = "low";
+                        label = currentLang === "ta" ? "சீரமைப்பு தேவை" : "Needs Care";
+                    } else if (item.score < 78) {
+                        badgeCls = "med";
+                        label = currentLang === "ta" ? "மிதமானது" : "Moderate";
+                    }
+                    return `
+                        <div class="suit-card">
+                            <div class="suit-top">
+                                <strong>${currentLang === "ta" ? item.name_ta : item.name_en}</strong>
+                                <span class="suit-badge ${badgeCls}">${item.score}%</span>
+                            </div>
+                            <div class="crop-line"><strong>${currentLang === "ta" ? "நிலை:" : "Status:"}</strong> ${label}</div>
+                            <div class="crop-line">${currentLang === "ta" ? item.growth_ta : item.growth_en}</div>
+                        </div>
+                    `;
+                }).join("");
+
+                document.getElementById("labNutrientTable").innerHTML = `
+                    <thead>
+                        <tr>
+                            <th>${currentLang === "ta" ? "சத்து அளவு" : "Parameter"}</th>
+                            <th>${currentLang === "ta" ? "உங்கள் மதிப்பு" : "Your Value"}</th>
+                            <th>${currentLang === "ta" ? "ஏற்ற வரம்பு" : "Ideal Range"}</th>
+                            <th>${currentLang === "ta" ? "நிலை" : "Condition"}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${(data.nutrients || []).map(r => `
+                            <tr>
+                                <td><strong>${currentLang === "ta" ? r.param_ta : r.param_en}</strong></td>
+                                <td>${r.value}</td>
+                                <td>${r.ideal}</td>
+                                <td>${currentLang === "ta" ? r.status_ta : r.status_en}</td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                `;
+
+                document.getElementById("labAmendmentList").innerHTML = (data.amendments || [])
+                    .map(a => `<div class="tip-card">${currentLang === "ta" ? a.ta : a.en}</div>`)
+                    .join("");
+            } catch (err) {
+                document.getElementById("labSummaryLine").textContent = currentLang === "ta"
+                    ? "சர்வருடன் இணைக்க முடியவில்லை; main.py ரன் ஆகிறதா எனப் பார்க்கவும்."
+                    : "Unable to reach /lab-predict; check if main.py is running.";
+            }
+        }
+
+        document.getElementById("langToggleBtn").addEventListener("click", () => {
+            currentLang = currentLang === "en" ? "ta" : "en";
+            updateLanguageUI();
+            runLabPrediction();
+        });
+
+        document.getElementById("monthSelect").addEventListener("change", () => syncMonthAndSeason(true));
+        document.getElementById("season").addEventListener("change", () => syncMonthAndSeason(false));
+        document.getElementById("locationSelect").addEventListener("change", () => {
+            gpsCoords = null;
+            updateLocationStatusLabel();
+        });
+
+        document.getElementById("soilImage").addEventListener("change", e => {
+            const file = e.target.files[0];
+            const box = document.getElementById("previewInline");
+            if (!file) {
+                box.style.display = "none";
+                return;
+            }
+            box.style.display = "flex";
+            document.getElementById("previewThumb").src = URL.createObjectURL(file);
+            document.getElementById("previewMeta").innerHTML = `<strong>${file.name}</strong><br>${(file.size / 1024).toFixed(1)} KB`;
+        });
+
+        document.getElementById("loginForm").addEventListener("submit", e => {
+            e.preventDefault();
+            const name = document.getElementById("userNameInput").value.trim();
+            const email = document.getElementById("userEmailInput").value.trim();
+            if (!name || !email) return;
+            const user = { name, email };
+            localStorage.setItem("agriAdvisorUser", JSON.stringify(user));
+            showLoggedInApp(user);
+        });
+
+        document.getElementById("uploadForm").addEventListener("submit", async e => {
+            e.preventDefault();
+            const fileInput = document.getElementById("soilImage");
+            const errBox = document.getElementById("errorMsg");
+            const statusEl = document.getElementById("statusMsg");
+            errBox.innerHTML = "";
+
+            if (!fileInput.files || !fileInput.files[0]) {
+                errBox.innerHTML = `<div class="error-text">${currentLang === "ta" ? "தயவுசெய்து மண் படத்தைத் தேர்ந்தெடுக்கவும்." : "Please select a soil image first."}</div>`;
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("image", fileInput.files[0]);
+            formData.append("season", document.getElementById("season").value);
+
+            statusEl.textContent = currentLang === "ta" ? "மண் வகை கணிக்கப்படுகிறது..." : "Predicting soil type...";
+
+            try {
+                const res = await fetch("/predict", { method: "POST", body: formData });
+                const data = await res.json();
+                statusEl.textContent = "";
+
+                if (!res.ok) {
+                    errBox.innerHTML = `<div class="error-text">${data.error || "Prediction failed"}</div>`;
+                    return;
+                }
+
+                currentPrediction = data;
+                document.getElementById("tabStep2").disabled = false;
+                document.getElementById("tabStep3").disabled = false;
+                renderAdvisoryPage(data);
+                goToStep(2);
+            } catch (err) {
+                statusEl.textContent = "";
+                errBox.innerHTML = `<div class="error-text">${currentLang === "ta" ? "சர்வர் பிழை ஏற்பட்டது." : "Error connecting to /predict."}</div>`;
+            }
+        });
+
+        updateLanguageUI();
+        runLabPrediction();
+        const savedUser = localStorage.getItem("agriAdvisorUser");
+        if (savedUser) {
+            try {
+                showLoggedInApp(JSON.parse(savedUser));
+            } catch (_) {}
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriAdvisor — Lab Details</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: #ffffff;
+            overflow-x: hidden;
+            position: relative;
+            background: transparent;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background-image: url("/static/images/sprout_bg.jpg");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(
+                180deg,
+                rgba(6, 28, 15, 0.14) 0%,
+                rgba(8, 36, 20, 0.10) 55%,
+                rgba(6, 24, 13, 0.16) 100%
+            );
+            pointer-events: none;
+        }
+
+        .top-header {
+            background-color: rgba(24, 78, 42, 0.45);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 14px 26px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .brand-box h1 {
+            font-size: 1.28rem;
+            font-weight: 700;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+        }
+
+        .brand-box p {
+            font-size: 0.8rem;
+            color: #eafbf0;
+            margin-top: 2px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            background-color: rgba(235, 250, 240, 0.58);
+            color: #114222;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .btn-lang {
+            background-color: rgba(255, 255, 255, 0.68);
+            color: #144725;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .lab-nav-wrap {
+            max-width: 980px;
+            margin: 18px auto 0;
+            padding: 0 18px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .lab-tab {
+            background-color: rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            padding: 9px 16px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .lab-tab:hover {
+            background-color: rgba(255, 255, 255, 0.34);
+        }
+
+        .lab-tab.active {
+            background-color: rgba(38, 128, 62, 0.65);
+            border-color: rgba(255, 255, 255, 0.75);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+        }
+
+        .page-wrap {
+            max-width: 980px;
+            margin: 16px auto 44px;
+            padding: 0 18px;
+        }
+
+        .glass-card {
+            background: rgba(226, 246, 234, 0.18);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.38);
+            border-radius: 16px;
+            padding: 22px 24px;
+            margin-bottom: 16px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+            box-shadow: 0 8px 22px rgba(4, 24, 12, 0.14);
+        }
+
+        .banner-box {
+            background: linear-gradient(135deg, rgba(36, 118, 62, 0.36), rgba(56, 148, 82, 0.28));
+            border: 1px solid rgba(255, 255, 255, 0.36);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 18px;
+        }
+
+        .banner-box h2 {
+            font-size: 1.32rem;
+            margin-bottom: 4px;
+        }
+
+        .banner-box p {
+            font-size: 0.88rem;
+            color: #f0fdf4;
+        }
+
+        .lab-subpage {
+            display: none;
+        }
+
+        .lab-subpage.active {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px 16px;
+            margin-bottom: 16px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.86rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.46);
+            background-color: rgba(16, 48, 28, 0.36);
+            color: #ffffff;
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+
+        .field select option {
+            background-color: #133620;
+            color: #ffffff;
+        }
+
+        .btn-primary {
+            background-color: rgba(38, 128, 62, 0.68);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.50);
+            padding: 10px 20px;
+            border-radius: 9px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background-color: rgba(31, 108, 52, 0.84);
+        }
+
+        .btn-secondary {
+            background-color: rgba(255, 255, 255, 0.20);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.44);
+            padding: 9px 15px;
+            border-radius: 9px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.32);
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .suitability-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+            margin-top: 12px;
+        }
+
+        .suit-card {
+            background: rgba(255, 255, 255, 0.16);
+            border: 1.5px solid rgba(255, 255, 255, 0.38);
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .suit-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .suit-name {
+            font-size: 1.02rem;
+            font-weight: 700;
+        }
+
+        .score-badge {
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            background: rgba(38, 128, 62, 0.50);
+        }
+
+        .score-badge.med {
+            background: rgba(180, 120, 20, 0.50);
+        }
+
+        .score-badge.low {
+            background: rgba(153, 27, 27, 0.55);
+        }
+
+        .bar-bg {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: rgba(134, 239, 172, 0.85);
+            border-radius: 999px;
+        }
+
+        .suit-line {
+            font-size: 0.85rem;
+            color: #f4fdf7;
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+
+        .lab-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background: rgba(226, 246, 234, 0.14);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .lab-table th,
+        .lab-table td {
+            padding: 10px 13px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+            font-size: 0.88rem;
+        }
+
+        .lab-table th {
+            background: rgba(24, 78, 42, 0.45);
+        }
+
+        .tip-item {
+            padding: 11px 14px;
+            border-left: 4px solid rgba(134, 239, 172, 0.85);
+            background: rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 0.88rem;
+            line-height: 1.45;
+        }
+    </style>
+</head>
+<body>
+    <header class="top-header">
+        <div class="brand-box">
+            <h1 id="hdrTitle">AgriAdvisor — Lab Details</h1>
+            <p id="hdrSub">Lab Soil Test Report → Sapling &amp; Crop Suitability → Soil Amendment Guide</p>
+        </div>
+        <div class="header-actions">
+            <a href="/" class="btn-secondary">← Main App</a>
+            <span class="pill" id="labBadge">Lab Module</span>
+            <button type="button" class="btn-lang" id="langBtn" onclick="toggleLang()">English</button>
+        </div>
+    </header>
+
+    <nav class="lab-nav-wrap">
+        <button type="button" class="lab-tab active" id="tab1" onclick="showLabPage(1)">1. Lab Report Entry</button>
+        <button type="button" class="lab-tab" id="tab2" onclick="showLabPage(2)">2. Sapling &amp; Crop Suitability</button>
+        <button type="button" class="lab-tab" id="tab3" onclick="showLabPage(3)">3. Soil Amendment &amp; Care</button>
+    </nav>
+
+    <main class="page-wrap">
+        <!-- LAB PAGE 1 -->
+        <section class="lab-subpage active" id="labPage1">
+            <div class="glass-card">
+                <div class="banner-box">
+                    <h2 id="p1Title">மண் ஆய்வக அறிக்கை உள்ளீடு (Lab Report Entry)</h2>
+                    <p id="p1Desc">Lab test-இல் கிடைத்த pH, N, P, K மற்றும் கரிமச் சத்து மதிப்புகளை உள்ளிட்டு எந்தக் கன்று, மரம் அல்லது பயிர் நன்றாக வளரும் என்பதைக் கணிக்கவும்.</p>
+                </div>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="phInput" id="lblPh">Soil pH (0 - 14)</label>
+                        <input type="number" id="phInput" step="0.1" min="3" max="11" value="6.8">
+                    </div>
+                    <div class="field">
+                        <label for="nInput" id="lblN">Nitrogen — N (kg/ha)</label>
+                        <input type="number" id="nInput" step="1" min="0" max="1000" value="240">
+                    </div>
+                    <div class="field">
+                        <label for="pInput" id="lblP">Phosphorus — P (kg/ha)</label>
+                        <input type="number" id="pInput" step="1" min="0" max="500" value="28">
+                    </div>
+                    <div class="field">
+                        <label for="kInput" id="lblK">Potassium — K (kg/ha)</label>
+                        <input type="number" id="kInput" step="1" min="0" max="1000" value="185">
+                    </div>
+                    <div class="field">
+                        <label for="ocInput" id="lblOc">Organic Carbon (%)</label>
+                        <input type="number" id="ocInput" step="0.05" min="0" max="10" value="0.62">
+                    </div>
+                    <div class="field">
+                        <label for="ecInput" id="lblEc">EC — Salinity (dS/m)</label>
+                        <input type="number" id="ecInput" step="0.05" min="0" max="10" value="0.35">
+                    </div>
+                    <div class="field">
+                        <label for="targetSelect" id="lblTarget">Target Focus</label>
+                        <select id="targetSelect">
+                            <option value="all" id="optAll">All Trees, Saplings &amp; Crops</option>
+                            <option value="trees" id="optTrees">Trees &amp; Saplings Only</option>
+                            <option value="crops" id="optCrops">Field Crops &amp; Vegetables</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button type="button" class="btn-primary" id="btnAnalyze" onclick="analyzeLabReport(true)">Predict Suitability &amp; Growth →</button>
+                    <button type="button" class="btn-secondary" id="btnSampleAcid" onclick="loadSample('acid')">Sample: Acidic Soil</button>
+                    <button type="button" class="btn-secondary" id="btnSampleAlkaline" onclick="loadSample('alkaline')">Sample: Alkaline / Low K</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- LAB PAGE 2 -->
+        <section class="lab-subpage" id="labPage2">
+            <div class="glass-card">
+                <div class="banner-box">
+                    <h2 id="p2Title">கன்று, மரம் &amp; பயிர் பொருத்த கணிப்பு (Suitability Result)</h2>
+                    <p id="p2Desc">உள்ளிட்ட Lab சத்து அளவுகளின் அடிப்படையில் எந்தக் கன்று/பயிர் எவ்வளவு சிறப்பாக வளரும் என்ற மதிப்பீடு.</p>
+                </div>
+
+                <div id="soilHealthSummary" class="suit-line" style="margin-bottom: 12px; font-weight: 700;"></div>
+                <div class="suitability-grid" id="suitabilityGrid"></div>
+
+                <div class="btn-row" style="margin-top: 18px;">
+                    <button type="button" class="btn-secondary" id="btnP2Back" onclick="showLabPage(1)">← Edit Lab Values</button>
+                    <button type="button" class="btn-primary" id="btnP2Next" onclick="showLabPage(3)">View Soil Amendment &amp; Care →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- LAB PAGE 3 -->
+        <section class="lab-subpage" id="labPage3">
+            <div class="glass-card">
+                <div class="banner-box">
+                    <h2 id="p3Title">மண் சத்து சீரமைப்பு &amp; கன்று பராமரிப்பு (Soil Amendment &amp; Care)</h2>
+                    <p id="p3Desc">குறைபாடுள்ள சத்துக்களைச் சரிசெய்து கன்றுகள்/பயிர்கள் நன்றாக வளரத் தேவையான பரிந்துரைகள்.</p>
+                </div>
+
+                <table class="lab-table" id="nutrientStatusTable"></table>
+                <div id="amendmentTipsList" style="margin-top: 16px;"></div>
+
+                <div class="btn-row">
+                    <button type="button" class="btn-secondary" id="btnP3Back" onclick="showLabPage(2)">← Back to Suitability</button>
+                    <button type="button" class="btn-primary" id="btnP3New" onclick="showLabPage(1)">New Lab Report</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let lang = "ta";
+        let lastLabResult = null;
+
+        const LAB_TEXT = {
+            ta: {
+                langBtn: "English",
+                hdrTitle: "அக்ரி அட்வைசர் — லேப் விவரங்கள் (Lab Details)",
+                hdrSub: "மண் ஆய்வக அறிக்கை → கன்று & பயிர் பொருத்தம் → மண் சத்து சீரமைப்பு",
+                labBadge: "லேப் பகுதி",
+                tab1: "1. Lab Report Entry",
+                tab2: "2. Sapling & Crop Suitability",
+                tab3: "3. Soil Amendment & Care",
+                p1Title: "மண் ஆய்வக அறிக்கை உள்ளீடு (Lab Report Entry)",
+                p1Desc: "Lab test-இல் கிடைத்த pH, N, P, K மற்றும் கரிமச் சத்து மதிப்புகளை உள்ளிட்டு எந்தக் கன்று, மரம் அல்லது பயிர் நன்றாக வளரும் என்பதைக் கணிக்கவும்.",
+                lblPh: "மண் pH அளவு (Soil pH: 0 - 14)",
+                lblN: "நைட்ரஜன் — N (kg/ha)",
+                lblP: "பாஸ்பரஸ் — P (kg/ha)",
+                lblK: "பொட்டாசியம் — K (kg/ha)",
+                lblOc: "கரிமச் சத்து — Organic Carbon (%)",
+                lblEc: "உப்புத்தன்மை — EC (dS/m)",
+                lblTarget: "பயிர் / கன்று வகை",
+                optAll: "அனைத்து மரங்கள், கன்றுகள் & பயிர்கள்",
+                optTrees: "மரங்கள் & கன்றுகள் மட்டும்",
+                optCrops: "பயிர்கள் & காய்கறிகள் மட்டும்",
+                btnAnalyze: "பொருத்தம் & வளர்ச்சி கணி →",
+                btnSampleAcid: "மாதிரி: அமில மண்",
+                btnSampleAlkaline: "மாதிரி: கார மண் / குறைந்த K",
+                p2Title: "கன்று, மரம் & பயிர் பொருத்த கணிப்பு (Suitability Result)",
+                p2Desc: "உள்ளிட்ட Lab சத்து அளவுகளின் அடிப்படையில் எந்தக் கன்று/பயிர் எவ்வளவு சிறப்பாக வளரும் என்ற மதிப்பீடு.",
+                btnP2Back: "← Lab மதிப்புகளை மாற்று",
+                btnP2Next: "மண் சத்து சீரமைப்பு பார்க்க →",
+                p3Title: "மண் சத்து சீரமைப்பு & கன்று பராமரிப்பு (Soil Amendment & Care)",
+                p3Desc: "குறைபாடுள்ள சத்துக்களைச் சரிசெய்து கன்றுகள்/பயிர்கள் நன்றாக வளரத் தேவையான பரிந்துரைகள்.",
+                btnP3Back: "← பொருத்த கணிப்புக்குச் செல்",
+                btnP3New: "புதிய Lab அறிக்கை",
+                statusLbl: "நிலை:",
+                highFit: "மிக ஏற்றது",
+                medFit: "மிதமானது",
+                lowFit: "சீரமைப்பு தேவை",
+                colParam: "சத்து அளவு",
+                colVal: "உங்கள் மதிப்பு",
+                colIdeal: "ஏற்ற வரம்பு",
+                colCond: "நிலை"
+            },
+            en: {
+                langBtn: "தமிழ்",
+                hdrTitle: "AgriAdvisor — Lab Details",
+                hdrSub: "Lab Soil Test Report → Sapling & Crop Suitability → Soil Amendment Guide",
+                labBadge: "Lab Module",
+                tab1: "1. Lab Report Entry",
+                tab2: "2. Sapling & Crop Suitability",
+                tab3: "3. Soil Amendment & Care",
+                p1Title: "Lab Report Entry",
+                p1Desc: "Enter your soil test pH, N, P, K, and organic carbon values to evaluate sapling, tree, and crop suitability.",
+                lblPh: "Soil pH (0 - 14)",
+                lblN: "Nitrogen — N (kg/ha)",
+                lblP: "Phosphorus — P (kg/ha)",
+                lblK: "Potassium — K (kg/ha)",
+                lblOc: "Organic Carbon (%)",
+                lblEc: "EC — Salinity (dS/m)",
+                lblTarget: "Target Focus",
+                optAll: "All Trees, Saplings & Crops",
+                optTrees: "Trees & Saplings Only",
+                optCrops: "Field Crops & Vegetables",
+                btnAnalyze: "Predict Suitability & Growth →",
+                btnSampleAcid: "Sample: Acidic Soil",
+                btnSampleAlkaline: "Sample: Alkaline / Low K",
+                p2Title: "Sapling & Crop Suitability Result",
+                p2Desc: "Suitability score and growth outlook based on your entered soil lab values.",
+                btnP2Back: "← Edit Lab Values",
+                btnP2Next: "View Soil Amendment & Care →",
+                p3Title: "Soil Amendment & Care Guide",
+                p3Desc: "Recommendations to correct nutrient gaps for healthy sapling and crop establishment.",
+                btnP3Back: "← Back to Suitability",
+                btnP3New: "New Lab Report",
+                statusLbl: "Status:",
+                highFit: "High Fit",
+                medFit: "Moderate",
+                lowFit: "Needs Care",
+                colParam: "Parameter",
+                colVal: "Your Value",
+                colIdeal: "Ideal Range",
+                colCond: "Condition"
+            }
+        };
+
+        function getLabPayload() {
+            return {
+                ph: parseFloat(document.getElementById("phInput").value) || 6.8,
+                n: parseFloat(document.getElementById("nInput").value) || 240,
+                p: parseFloat(document.getElementById("pInput").value) || 28,
+                k: parseFloat(document.getElementById("kInput").value) || 185,
+                oc: parseFloat(document.getElementById("ocInput").value) || 0.62,
+                ec: parseFloat(document.getElementById("ecInput").value) || 0.35,
+                target: document.getElementById("targetSelect").value
+            };
+        }
+
+        function applyStaticText() {
+            const t = LAB_TEXT[lang];
+            document.documentElement.lang = lang;
+            document.getElementById("langBtn").innerText = t.langBtn;
+            document.getElementById("hdrTitle").innerText = t.hdrTitle;
+            document.getElementById("hdrSub").innerText = t.hdrSub;
+            document.getElementById("labBadge").innerText = t.labBadge;
+            document.getElementById("tab1").innerText = t.tab1;
+            document.getElementById("tab2").innerText = t.tab2;
+            document.getElementById("tab3").innerText = t.tab3;
+
+            document.getElementById("p1Title").innerText = t.p1Title;
+            document.getElementById("p1Desc").innerText = t.p1Desc;
+            document.getElementById("lblPh").innerText = t.lblPh;
+            document.getElementById("lblN").innerText = t.lblN;
+            document.getElementById("lblP").innerText = t.lblP;
+            document.getElementById("lblK").innerText = t.lblK;
+            document.getElementById("lblOc").innerText = t.lblOc;
+            document.getElementById("lblEc").innerText = t.lblEc;
+            document.getElementById("lblTarget").innerText = t.lblTarget;
+            document.getElementById("optAll").innerText = t.optAll;
+            document.getElementById("optTrees").innerText = t.optTrees;
+            document.getElementById("optCrops").innerText = t.optCrops;
+            document.getElementById("btnAnalyze").innerText = t.btnAnalyze;
+            document.getElementById("btnSampleAcid").innerText = t.btnSampleAcid;
+            document.getElementById("btnSampleAlkaline").innerText = t.btnSampleAlkaline;
+
+            document.getElementById("p2Title").innerText = t.p2Title;
+            document.getElementById("p2Desc").innerText = t.p2Desc;
+            document.getElementById("btnP2Back").innerText = t.btnP2Back;
+            document.getElementById("btnP2Next").innerText = t.btnP2Next;
+
+            document.getElementById("p3Title").innerText = t.p3Title;
+            document.getElementById("p3Desc").innerText = t.p3Desc;
+            document.getElementById("btnP3Back").innerText = t.btnP3Back;
+            document.getElementById("btnP3New").innerText = t.btnP3New;
+        }
+
+        function renderLabData(data) {
+            if (!data) return;
+            const t = LAB_TEXT[lang];
+            const lab = data.lab;
+            const phStatus = lang === "ta" ? data.ph_status_ta : data.ph_status_en;
+
+            document.getElementById("soilHealthSummary").innerText = lang === "ta"
+                ? `Lab சுருக்கம்: pH ${lab.ph} (${phStatus}) • N: ${lab.n} • P: ${lab.p} • K: ${lab.k} • EC: ${lab.ec} dS/m`
+                : `Lab Summary: pH ${lab.ph} (${phStatus}) • N: ${lab.n} • P: ${lab.p} • K: ${lab.k} • EC: ${lab.ec} dS/m`;
+
+            document.getElementById("suitabilityGrid").innerHTML = (data.suitability || []).map(item => {
+                let badgeClass = "";
+                let gradeText = t.highFit;
+                if (item.score < 55) {
+                    badgeClass = "low";
+                    gradeText = t.lowFit;
+                } else if (item.score < 78) {
+                    badgeClass = "med";
+                    gradeText = t.medFit;
+                }
+
+                const name = lang === "ta" ? item.name_ta : item.name_en;
+                const growth = lang === "ta" ? item.growth_ta : item.growth_en;
+
+                return `
+                    <div class="suit-card">
+                        <div class="suit-top">
+                            <span class="suit-name">${name}</span>
+                            <span class="score-badge ${badgeClass}">${item.score}%</span>
+                        </div>
+                        <div class="suit-line"><strong>${t.statusLbl}</strong> ${gradeText}</div>
+                        <div class="bar-bg"><div class="bar-fill" style="width:${item.score}%"></div></div>
+                        <div class="suit-line">${growth}</div>
+                    </div>
+                `;
+            }).join("");
+
+            const rows = data.nutrients || [];
+            document.getElementById("nutrientStatusTable").innerHTML = `
+                <thead>
+                    <tr>
+                        <th>${t.colParam}</th>
+                        <th>${t.colVal}</th>
+                        <th>${t.colIdeal}</th>
+                        <th>${t.colCond}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rows.map(r => `
+                        <tr>
+                            <td><strong>${lang === "ta" ? r.param_ta : r.param_en}</strong></td>
+                            <td>${r.value}</td>
+                            <td>${r.ideal}</td>
+                            <td>${lang === "ta" ? r.status_ta : r.status_en}</td>
+                        </tr>
+                    `).join("")}
+                </tbody>
+            `;
+
+            const tips = data.amendments || [];
+            document.getElementById("amendmentTipsList").innerHTML = tips
+                .map(item => `<div class="tip-item">${lang === "ta" ? item.ta : item.en}</div>`)
+                .join("");
+        }
+
+        async function analyzeLabReport(navigateToResult = false) {
+            const payload = getLabPayload();
+            try {
+                const res = await fetch("/lab-predict", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    alert(data.error || "Unable to analyze lab values");
+                    return;
+                }
+                lastLabResult = data;
+                renderLabData(lastLabResult);
+                if (navigateToResult) {
+                    showLabPage(2);
+                }
+            } catch (err) {
+                alert("Server connection error while predicting lab suitability.");
+            }
+        }
+
+        function loadSample(mode) {
+            if (mode === "acid") {
+                document.getElementById("phInput").value = "5.2";
+                document.getElementById("nInput").value = "165";
+                document.getElementById("pInput").value = "16";
+                document.getElementById("kInput").value = "130";
+                document.getElementById("ocInput").value = "0.48";
+                document.getElementById("ecInput").value = "0.25";
+            } else {
+                document.getElementById("phInput").value = "8.1";
+                document.getElementById("nInput").value = "175";
+                document.getElementById("pInput").value = "22";
+                document.getElementById("kInput").value = "115";
+                document.getElementById("ocInput").value = "0.38";
+                document.getElementById("ecInput").value = "1.75";
+            }
+            analyzeLabReport(true);
+        }
+
+        function showLabPage(num) {
+            document.getElementById("labPage1").classList.toggle("active", num === 1);
+            document.getElementById("labPage2").classList.toggle("active", num === 2);
+            document.getElementById("labPage3").classList.toggle("active", num === 3);
+
+            document.getElementById("tab1").classList.toggle("active", num === 1);
+            document.getElementById("tab2").classList.toggle("active", num === 2);
+            document.getElementById("tab3").classList.toggle("active", num === 3);
+        }
+
+        function toggleLang() {
+            lang = lang === "ta" ? "en" : "ta";
+            applyStaticText();
+            if (lastLabResult) {
+                renderLabData(lastLabResult);
+            } else {
+                analyzeLabReport(false);
+            }
+        }
+
+        applyStaticText();
+        analyzeLabReport(false);
+        showLabPage(1);
+    </script>
+</body>
+</html>
